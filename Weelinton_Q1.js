@@ -1,5 +1,6 @@
 "use strict";
 
+// Build the national annual-trend chart and its year selection and tooltip behavior.
 (() => {
   const d3 = window.d3;
   const filter = document.querySelector("#q1-year-filter");
@@ -28,6 +29,7 @@
   const average = d3.mean(data, (d) => d.count);
   const formatCount = d3.format(",.0f");
   let selectedYear = null;
+  let pinnedYear = null;
   let resizeFrame = 0;
 
   const tooltip = d3.select(container)
@@ -46,37 +48,67 @@
     .attr("aria-pressed", (d) => String(d.year === selectedYear))
     .text((d) => d.label)
     .on("click", (_event, d) => {
-      selectedYear = d.year;
-      buttons.attr("aria-pressed", (year) => String(year.year === selectedYear));
-      render();
+      selectYear(d.year);
     });
 
+  // Select a year, optionally clearing it when the active year is clicked again.
+  function selectYear(year, toggle = false) {
+    selectedYear = toggle && selectedYear === year ? null : year;
+    buttons.attr("aria-pressed", (option) => String(option.year === selectedYear));
+    render();
+  }
+
+  // Format the two-line summary shown for a yearly data point.
   function tooltipText(d) {
     const difference = d.count - average;
     const relation = difference >= 0 ? "above" : "below";
-    return `<strong>${d.year}</strong><br>${formatCount(d.count)} hospitalisations<br>${formatCount(Math.abs(difference))} ${relation} the average`;
+    return `<strong>${d.year}</strong><br>${formatCount(d.count)} · ${formatCount(Math.abs(difference))} ${relation} average`;
   }
 
-  function showTooltip(d, event, x, y) {
+  // Keep the tooltip above its point and within the visible browser width.
+  function placeTooltip(target) {
     const bounds = container.getBoundingClientRect();
-    const point = event && Number.isFinite(event.clientX)
-      ? [event.clientX - bounds.left, event.clientY - bounds.top]
-      : [x, y];
+    const markBounds = target.getBoundingClientRect();
+    const gap = 36;
+    const anchorX = markBounds.left + markBounds.width / 2;
+    const anchorY = markBounds.top - bounds.top + markBounds.height / 2;
+    const node = tooltip.node();
+    tooltip.style("left", "0px").style("top", "0px").property("hidden", false);
+    const tooltipBounds = node.getBoundingClientRect();
+    const viewportLeft = Math.max(4, Math.min(
+      window.innerWidth - tooltipBounds.width - 4,
+      anchorX - tooltipBounds.width / 2
+    ));
+    const top = Math.max(4, anchorY - tooltipBounds.height - gap);
     tooltip
-      .html(tooltipText(d))
-      .style("left", `${Math.max(100, Math.min(bounds.width - 100, point[0]))}px`)
-      .style("top", `${Math.max(70, point[1])}px`)
-      .property("hidden", false);
+      .style("left", `${viewportLeft - bounds.left}px`)
+      .style("top", `${top}px`);
   }
 
+  // Show a tooltip on hover/focus, or pin it to a clicked year until another click.
+  function showTooltip(d, target, pin = false, force = false) {
+    if (pinnedYear !== null && !pin && !force) return;
+    if (pin) pinnedYear = d.year;
+    tooltip.html(tooltipText(d));
+    placeTooltip(target);
+  }
+
+  // Dismiss a pinned tooltip after a click outside the chart marks.
   function hideTooltip() {
+    pinnedYear = null;
     tooltip.property("hidden", true);
   }
 
+  // Hide only hover/focus tooltips; leave a clicked tooltip pinned.
+  function hideTransientTooltip() {
+    if (pinnedYear === null) tooltip.property("hidden", true);
+  }
+
+  // Rebuild the axes, bars, line, and points for the current selection and size.
   function render() {
     const width = Math.max(300, Math.floor(container.clientWidth));
     const height = Math.max(240, Math.floor(container.clientHeight));
-    const margin = { top: 28, right: 34, bottom: 56, left: 76 };
+    const margin = { top: Math.min(84, Math.max(60, Math.floor(height * .26))), right: 34, bottom: 56, left: 76 };
     const plotWidth = width - margin.left - margin.right;
     const plotHeight = height - margin.top - margin.bottom;
     const svg = d3.select(container)
@@ -136,16 +168,28 @@
       .attr("width", x.bandwidth())
       .attr("height", (d) => height - margin.bottom - y(d.count))
       .attr("tabindex", 0)
-      .attr("role", "img")
+      .attr("role", "button")
+      .attr("aria-pressed", (d) => String(d.year === selectedYear))
       .attr("aria-label", (d) => `${d.year}: ${formatCount(d.count)} hospitalisations, ${formatCount(Math.abs(d.count - average))} ${d.count >= average ? "above" : "below"} the average`)
+      .on("click", (event, d) => {
+        showTooltip(d, event.currentTarget, true);
+        selectYear(d.year, true);
+      })
+      .on("keydown", (event, d) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          showTooltip(d, event.currentTarget, true);
+          selectYear(d.year, true);
+        }
+      })
       .on("pointerenter pointermove", (event, d) => {
-        showTooltip(d, event, x(d.year) + x.bandwidth() / 2, y(d.count));
+        showTooltip(d, event.currentTarget);
       })
-      .on("pointerleave", hideTooltip)
-      .on("focus", (_event, d) => {
-        showTooltip(d, null, x(d.year) + x.bandwidth() / 2, y(d.count));
+      .on("pointerleave", hideTransientTooltip)
+      .on("focus", (event, d) => {
+        showTooltip(d, event.currentTarget);
       })
-      .on("blur", hideTooltip);
+      .on("blur", hideTransientTooltip);
 
     svg.append("line")
       .attr("class", "q1-average-line")
@@ -175,24 +219,54 @@
       .selectAll("circle")
       .data(data)
       .join("circle")
-      .attr("class", "q1-point")
+      .attr("class", (d) => `q1-point${selectedYear !== null && d.year !== selectedYear ? " is-muted" : ""}${d.year === selectedYear ? " is-highlighted" : ""}`)
       .attr("cx", (d) => x(d.year) + x.bandwidth() / 2)
       .attr("cy", (d) => y(d.count))
-      .attr("r", (d) => d.year === peak.year || d.year === selectedYear ? 4 : 4)
+      .attr("r", (d) => d.year === selectedYear ? 6 : 4)
       .attr("fill", (d) => d.year === peak.year ? "#e87524" : null)
       .attr("tabindex", 0)
+      .attr("role", "button")
+      .attr("aria-pressed", (d) => String(d.year === selectedYear))
       .attr("aria-label", (d) => `${d.year}: ${formatCount(d.count)} hospitalisations`)
+      .on("click", (event, d) => {
+        showTooltip(d, event.currentTarget, true);
+        selectYear(d.year, true);
+      })
+      .on("keydown", (event, d) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          showTooltip(d, event.currentTarget, true);
+          selectYear(d.year, true);
+        }
+      })
       .on("pointerenter pointermove", (event, d) => {
-        showTooltip(d, event, x(d.year) + x.bandwidth() / 2, y(d.count));
+        showTooltip(d, event.currentTarget);
       })
-      .on("pointerleave", hideTooltip)
-      .on("focus", (_event, d) => {
-        showTooltip(d, null, x(d.year) + x.bandwidth() / 2, y(d.count));
+      .on("pointerleave", hideTransientTooltip)
+      .on("focus", (event, d) => {
+        showTooltip(d, event.currentTarget);
       })
-      .on("blur", hideTooltip);
+      .on("blur", hideTransientTooltip);
+
+    if (pinnedYear !== null) {
+      const pinnedPoint = svg.selectAll(".q1-point")
+        .filter((d) => d.year === pinnedYear)
+        .node();
+      const pinnedData = data.find((d) => d.year === pinnedYear);
+      if (pinnedPoint && pinnedData) showTooltip(pinnedData, pinnedPoint, false, true);
+    }
   }
 
+  // A click on a chart mark keeps its tooltip; any other click dismisses it.
+  document.addEventListener("click", (event) => {
+    const clickedMark = event.composedPath().some((target) =>
+      target instanceof Element && target.matches(".q1-bar, .q1-point")
+    );
+    if (!clickedMark) hideTooltip();
+  });
+
   render();
+  // Redraw the chart after its container changes size.
   const resizeObserver = new ResizeObserver(() => {
     window.cancelAnimationFrame(resizeFrame);
     resizeFrame = window.requestAnimationFrame(render);

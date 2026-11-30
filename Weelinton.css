@@ -1,3 +1,4 @@
+/* Shared colors and reusable layout styles for the slide-deck components. */
 :root {
   color-scheme: light;
   font-family: system-ui, sans-serif;
@@ -28,6 +29,7 @@ a { color: #07594f; text-underline-offset: .18em; }
 button, a { font: inherit; }
 :focus-visible { outline: 3px solid #b24d15; outline-offset: 3px; }
 
+/* Slide-deck header, question rail, slide, and chart-card layout. */
 .site-header {
   position: relative;
   z-index: 2;
@@ -180,6 +182,7 @@ button, a { font: inherit; }
 .chart-value { fill: #28444b; font-family: inherit; font-size: 11px; font-weight: 700; }
 .chart-error { padding: 2rem 1rem; color: #8d321f; font-size: .9rem; }
 
+/* Source dialog used by pages that display source notes in a modal. */
 .source-dialog { width: min(42rem, calc(100vw - 2rem)); max-height: min(85dvh, 54rem); padding: 0; border: 1px solid #d2e0e1; border-radius: .85rem; color: var(--ink); box-shadow: 0 24px 80px rgb(5 26 33 / 28%); }
 .source-dialog::backdrop { background: rgb(7 29 36 / 62%); backdrop-filter: blur(2px); }
 .dialog-heading { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 1.3rem 1.5rem; border-bottom: 1px solid var(--line); background: #f7fbfa; }
@@ -192,6 +195,7 @@ button, a { font: inherit; }
 .dialog-content li, .source-credit { margin: .5rem 0; color: #4b6269; font-size: .9rem; line-height: 1.55; }
 .source-credit { padding-top: .8rem; border-top: 1px solid var(--line); }
 
+/* Mobile layout for the slide-deck header, rail, and chart cards. */
 @media (max-width: 760px) {
   .site-header { min-height: 6rem; padding: .85rem 1rem; }
   .header-copy h1 { font-size: 1.15rem; }
@@ -298,6 +302,7 @@ a {
   font-size: 3rem;
 }
 
+/* Q1 section layout, year filter, chart marks, and tooltip. */
 #Vis1 {
   display: flex;
   flex-direction: column;
@@ -474,30 +479,58 @@ a {
   fill: #e87524;
 }
 
+.q1-bar.is-highlighted.is-peak {
+  fill: #2365bd;
+}
+
 .q1-point {
   fill: #193e72;
   stroke: #fff;
   stroke-width: 2;
+  cursor: pointer;
+  transition: opacity .15s, fill .15s, r .15s;
 }
 
-.q1-tooltip {
+.q1-point.is-muted,
+.q5-stack-segment.is-muted,
+.q5-segment-label.is-muted,
+.q5-slope-series.is-muted {
+  opacity: .25;
+}
+
+.q1-point.is-highlighted {
+  fill: #2365bd;
+}
+
+.q1-bar,
+.q5-stack-segment,
+.q5-slope-point {
+  cursor: pointer;
+}
+
+.q1-tooltip,
+.q5-tooltip {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   width: max-content;
-  max-width: min(18rem, calc(100% - 1rem));
-  padding: .65rem .8rem;
+  max-width: min(17rem, calc(100% - 1rem));
+  padding: .65rem .9rem;
   border: 1px solid #d5deea;
   border-radius: .5rem;
   color: #fff;
   background: #172b43;
   box-shadow: 0 5px 16px rgb(0 0 0 / 16%);
-  font-size: .8rem;
-  line-height: 1.5;
+  font-size: .74rem;
+  line-height: 1.35;
   pointer-events: none;
-  transform: translate(-50%, calc(-100% - .5rem));
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
-.q1-tooltip[hidden] {
+.q1-tooltip[hidden],
+.q5-tooltip[hidden] {
   display: none;
 }
 
@@ -553,6 +586,7 @@ a {
   }
 }
 
+/* Q5 section layout, year filter, chart panels, and legends. */
 #Vis5 {
   display: flex;
   flex-direction: column;
@@ -711,6 +745,7 @@ a {
   display: none;
 }
 
+/* Q5 axes, stacked-bar segments, slopegraph lines, and selection states. */
 .q5-axis-title {
   fill: #536173;
   font-family: inherit;
@@ -729,6 +764,7 @@ a {
 .q5-stack-segment {
   stroke: #fff;
   stroke-width: 1;
+  transition: opacity .15s;
 }
 
 .q5-segment-label {
@@ -745,9 +781,18 @@ a {
   stroke-width: 2.5;
 }
 
+.q5-slope-series {
+  transition: opacity .15s;
+}
+
+.q5-slope-series.is-highlighted .q5-slope-line {
+  stroke-width: 4;
+}
+
 .q5-slope-point {
   stroke: #fff;
   stroke-width: 2;
+  cursor: pointer;
 }
 
 .q5-chart-note {
@@ -764,6 +809,7 @@ a {
   align-self: stretch;
 }
 
+/* Stack Q5 chart panels and compact their controls on narrow screens. */
 @media (width <= 760px) {
   #Vis5 {
     gap: .35rem;
@@ -844,6 +890,7 @@ a {
   }
 }
 
+/* Fixed section navigation and its desktop/mobile menu states. */
 .header {
   background-color: var(--black-color);
   border-radius: 4rem;

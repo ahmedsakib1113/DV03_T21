@@ -1,5 +1,6 @@
 "use strict";
 
+// Build the paired Q5 composition charts, filters, legends, and pinned tooltips.
 (() => {
   const d3 = window.d3;
   const filter = document.querySelector("#q5-year-filter");
@@ -23,9 +24,9 @@
     { key: "other", label: "Other", color: "#aab4bf" }
   ];
   const remotenessCategories = [
-    { key: "majorCities", label: "Major cities", color: "#3c78a8" },
-    { key: "regional", label: "Regional", color: "#e38b45" },
-    { key: "remote", label: "Remote", color: "#44a276" }
+    { key: "majorCities", label: "Major cities", color: "#000000" },
+    { key: "regional", label: "Regional", color: "#9c3737" },
+    { key: "remote", label: "Remote", color: "#9c21bb" }
   ];
 
   // Rows follow the published table order; null values are categories marked n.p.
@@ -78,21 +79,123 @@
     { key: "nonIndigenous", label: "Non-Indigenous" }
   ];
   const aggregateValue = "2011-2021";
+  // Use one display label for a selected year or for the full aggregated period.
   const periodLabel = () => selectedYear === aggregateValue ? "2011–2021" : String(selectedYear);
   const filterOptions = [
     { value: aggregateValue, label: "2011–2021" },
     ...years.map((year) => ({ value: year, label: String(year) }))
   ];
   const formatCount = d3.format(",.0f");
+  const roadTooltip = d3.select(roadChart)
+    .append("div")
+    .attr("class", "q5-tooltip")
+    .attr("role", "tooltip")
+    .attr("aria-live", "polite")
+    .property("hidden", true);
+  const remotenessTooltip = d3.select(remotenessChart)
+    .append("div")
+    .attr("class", "q5-tooltip")
+    .attr("role", "tooltip")
+    .attr("aria-live", "polite")
+    .property("hidden", true);
   let selectedYear = 2021;
+  let selectedRoadCategory = null;
+  let selectedRemotenessCategory = null;
+  let pinnedRoadMark = null;
+  let pinnedRemotenessMark = null;
   let resizeFrame = 0;
 
+  // Place a tooltip near its mark, choosing a position that avoids chart marks.
+  function placeTooltip(chart, tooltip, target, avoidSelector) {
+    const bounds = chart.getBoundingClientRect();
+    const markBounds = target.getBoundingClientRect();
+    const anchor = [
+      markBounds.left - bounds.left + markBounds.width / 2,
+      markBounds.top - bounds.top + markBounds.height / 2
+    ];
+    const node = tooltip.node();
+    tooltip.style("left", "0px").style("top", "0px").property("hidden", false);
+    const tooltipBounds = node.getBoundingClientRect();
+    const marks = [...chart.querySelectorAll(avoidSelector)]
+      .map((mark) => mark.getBoundingClientRect());
+    const candidates = [
+      [anchor[0] - tooltipBounds.width - 12, anchor[1] - tooltipBounds.height - 12],
+      [anchor[0] + 12, anchor[1] - tooltipBounds.height - 12],
+      [anchor[0] - tooltipBounds.width - 12, anchor[1] + 12],
+      [anchor[0] + 12, anchor[1] + 12],
+      [8, 8],
+      [bounds.width - tooltipBounds.width - 8, 8],
+      [8, bounds.height - tooltipBounds.height - 8],
+      [bounds.width - tooltipBounds.width - 8, bounds.height - tooltipBounds.height - 8]
+    ].map(([left, top]) => [
+      Math.max(4, Math.min(bounds.width - tooltipBounds.width - 4, left)),
+      Math.max(4, Math.min(bounds.height - tooltipBounds.height - 4, top))
+    ]);
+    const position = candidates.reduce((best, candidate) => {
+      const collisions = marks.filter((mark) =>
+        candidate[0] < mark.right - bounds.left + 6
+        && candidate[0] + tooltipBounds.width > mark.left - bounds.left - 6
+        && candidate[1] < mark.bottom - bounds.top + 6
+        && candidate[1] + tooltipBounds.height > mark.top - bounds.top - 6
+      ).length;
+      return collisions < best.collisions ? { candidate, collisions } : best;
+    }, { candidate: candidates[0], collisions: Infinity }).candidate;
+    tooltip.style("left", `${position[0]}px`).style("top", `${position[1]}px`);
+  }
+
+  // Show road-user details and remember the segment when the tooltip is clicked.
+  function showRoadTooltip(segment, target, pin = false, force = false) {
+    if (pinnedRoadMark && !pin && !force) return;
+    if (pin) pinnedRoadMark = { key: segment.key, population: segment.data.population };
+    const count = segment.data.raw[segment.key];
+    const share = segment[1] - segment[0];
+    roadTooltip.html(`<strong>${segment.category.label}</strong><br>${segment.data.population} · ${formatCount(count)} · ${share.toFixed(1)}%`);
+    placeTooltip(roadChart, roadTooltip, target, ".q5-stack-segment");
+  }
+
+  // Show remoteness details and remember the point when the tooltip is clicked.
+  function showRemotenessTooltip(point, target, pin = false, force = false) {
+    if (pinnedRemotenessMark && !pin && !force) return;
+    if (pin) pinnedRemotenessMark = {
+      key: point.category.key,
+      population: point.population
+    };
+    remotenessTooltip.html(`<strong>${point.category.label}</strong><br>${point.population} · ${point.share.toFixed(1)}% · ${formatCount(point.count)}`);
+    placeTooltip(remotenessChart, remotenessTooltip, target, ".q5-slope-point");
+  }
+
+  // Clear the road-user tooltip and its pinned mark.
+  function hideRoadTooltip() {
+    pinnedRoadMark = null;
+    roadTooltip.property("hidden", true);
+  }
+
+  // Clear the remoteness tooltip and its pinned mark.
+  function hideRemotenessTooltip() {
+    pinnedRemotenessMark = null;
+    remotenessTooltip.property("hidden", true);
+  }
+
+  // Highlight a road-user category across both population bars.
+  function toggleRoadCategory(categoryKey) {
+    selectedRoadCategory = selectedRoadCategory === categoryKey ? null : categoryKey;
+    render();
+  }
+
+  // Highlight a remoteness category across both population points and its line.
+  function toggleRemotenessCategory(categoryKey) {
+    selectedRemotenessCategory = selectedRemotenessCategory === categoryKey ? null : categoryKey;
+    render();
+  }
+
+  // Render the swatch and label for each category in a chart legend.
   function addLegend(element, items) {
     d3.select(element).selectAll(".q5-legend-item")
       .data(items)
       .join("span")
       .attr("class", "q5-legend-item")
       .each(function (item) {
+        // Recreate the current legend entry from its category data.
         const entry = d3.select(this);
         entry.selectAll("*").remove();
         entry.append("span")
@@ -103,6 +206,7 @@
       });
   }
 
+  // Build year buttons that refresh both charts together.
   const yearButtons = d3.select(filter)
     .selectAll("button")
     .data(filterOptions)
@@ -117,6 +221,7 @@
       render();
     });
 
+  // Aggregate road-user counts for one population and the active year range.
   function getRoadComposition(populationKey) {
     const rows = roadRows[populationKey].filter((item) => selectedYear === aggregateValue || item[0] === selectedYear);
     const total = d3.sum(rows, (row) => row[8]);
@@ -137,6 +242,7 @@
     };
   }
 
+  // Aggregate known remoteness counts for one population and the active year range.
   function getRemotenessComposition(populationKey) {
     const rows = remotenessRows[populationKey].filter((item) => selectedYear === aggregateValue || item[0] === selectedYear);
     const majorCities = d3.sum(rows, (row) => row[1]);
@@ -152,6 +258,7 @@
     };
   }
 
+  // Create or resize an SVG canvas and clear its previous chart elements.
   function chartCanvas(element) {
     const width = Math.max(280, Math.floor(element.clientWidth));
     const height = Math.max(145, Math.floor(element.clientHeight));
@@ -163,6 +270,7 @@
     return { svg, width, height };
   }
 
+  // Draw the 100% stacked road-user bars with category selection and labels.
   function drawRoadUserComposition() {
     const { svg, width, height } = chartCanvas(roadChart);
     const margin = { top: 28, right: 12, bottom: 56, left: 42 };
@@ -201,6 +309,7 @@
       .call(d3.axisBottom(x).tickSizeOuter(0));
     xAxis.selectAll(".tick text")
       .each(function (populationName) {
+        // Add the population name and its total as separate axis-label lines.
         const population = values.find((item) => item.population === populationName);
         const label = d3.select(this).text(null);
         label
@@ -227,13 +336,14 @@
         category: roadCategories.find((category) => category.key === seriesItem.key)
       })))
       .join("rect")
-      .attr("class", "q5-stack-segment")
+      .attr("class", (segment) => `q5-stack-segment${selectedRoadCategory !== null && segment.key !== selectedRoadCategory ? " is-muted" : ""}${segment.key === selectedRoadCategory ? " is-highlighted" : ""}`)
       .attr("x", (segment) => x(segment.data.population))
       .attr("y", (segment) => y(segment[1]))
       .attr("width", x.bandwidth())
       .attr("height", (segment) => Math.max(0, y(segment[0]) - y(segment[1])))
       .attr("tabindex", 0)
-      .attr("role", "img")
+      .attr("role", "button")
+      .attr("aria-pressed", (segment) => String(segment.key === selectedRoadCategory))
       .attr("aria-label", (segment) => {
         const count = segment.data.raw[segment.key];
         const share = segment[1] - segment[0];
@@ -242,28 +352,40 @@
           : segment.category.label;
         return `${periodLabel()}, ${segment.data.population}, ${categoryLabel}: ${formatCount(count)} hospitalisations, ${share.toFixed(1)}%`;
       })
-      .append("title")
-      .text((segment) => {
-        const count = segment.data.raw[segment.key];
-        const share = segment[1] - segment[0];
-        const categoryLabel = segment.key === "other"
-          ? "Other (remaining categories, n.p., and Other/Unknown)"
-          : segment.category.label;
-        return `${periodLabel()} · ${segment.data.population} · ${categoryLabel}: ${formatCount(count)} hospitalisations (${share.toFixed(1)}%)`;
+      .on("click", (event, segment) => {
+        showRoadTooltip(segment, event.currentTarget, true);
+        toggleRoadCategory(segment.key);
+      })
+      .on("keydown", (event, segment) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          showRoadTooltip(segment, event.currentTarget, true);
+          toggleRoadCategory(segment.key);
+        }
+      })
+      .on("pointerenter pointermove", (event, segment) => showRoadTooltip(segment, event.currentTarget))
+      .on("pointerleave", () => {
+        if (!pinnedRoadMark) roadTooltip.property("hidden", true);
+      })
+      .on("focus", (event, segment) => showRoadTooltip(segment, event.currentTarget))
+      .on("blur", () => {
+        if (!pinnedRoadMark) roadTooltip.property("hidden", true);
       });
     groups.selectAll(".q5-segment-label")
       .data((seriesItem) => seriesItem.map((segment) => ({
         ...segment,
+        key: seriesItem.key,
         category: roadCategories.find((category) => category.key === seriesItem.key)
       })))
       .join("text")
-      .attr("class", "q5-segment-label")
+      .attr("class", (segment) => `q5-segment-label${selectedRoadCategory !== null && segment.key !== selectedRoadCategory ? " is-muted" : ""}`)
       .attr("x", (segment) => x(segment.data.population) + x.bandwidth() / 2)
       .attr("y", (segment) => y((segment[0] + segment[1]) / 2) + 3)
       .text((segment) => segment[1] - segment[0] >= 9 ? `${(segment[1] - segment[0]).toFixed(0)}%` : "");
 
   }
 
+  // Draw the remoteness slopegraph and its selectable category points.
   function drawRemotenessSlope() {
     const { svg, width, height } = chartCanvas(remotenessChart);
     const margin = { top: 28, right: 28, bottom: 70, left: 42 };
@@ -300,6 +422,7 @@
       .call(d3.axisBottom(x).tickSize(0).tickPadding(14));
     xAxis.selectAll(".tick text")
       .each(function (populationName) {
+        // Add the population name and known-area total as separate axis-label lines.
         const population = values.find((item) => item.population === populationName);
         const label = d3.select(this).text(null);
         label
@@ -319,7 +442,7 @@
     const series = svg.append("g").selectAll(".q5-slope-series")
       .data(lines)
       .join("g")
-      .attr("class", "q5-slope-series");
+      .attr("class", (category) => `q5-slope-series${selectedRemotenessCategory !== null && category.key !== selectedRemotenessCategory ? " is-muted" : ""}${category.key === selectedRemotenessCategory ? " is-highlighted" : ""}`);
     series.append("path")
       .attr("class", "q5-slope-line")
       .attr("stroke", (category) => category.color)
@@ -339,22 +462,75 @@
       .attr("class", "q5-slope-point")
       .attr("cx", (point) => x(point.population))
       .attr("cy", (point) => y(point.share))
-      .attr("r", 5)
+      .attr("r", (point) => point.category.key === selectedRemotenessCategory ? 7 : 5)
       .attr("fill", (point) => point.category.color)
       .attr("tabindex", 0)
+      .attr("role", "button")
+      .attr("aria-pressed", (point) => String(point.category.key === selectedRemotenessCategory))
       .attr("aria-label", (point) => `${periodLabel()}, ${point.population}, ${point.category.label}: ${formatCount(point.count)}} known-area cases (${point.share.toFixed(1)}%)`)
-      .append("title")
-      .text((point) => `${point.population} · ${point.category.label}: ${point.share.toFixed(1)}% (${formatCount(point.count)}) known remoteness cases`);
+      .on("click", (event, point) => {
+        showRemotenessTooltip(point, event.currentTarget, true);
+        toggleRemotenessCategory(point.category.key);
+      })
+      .on("keydown", (event, point) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          showRemotenessTooltip(point, event.currentTarget, true);
+          toggleRemotenessCategory(point.category.key);
+        }
+      })
+      .on("pointerenter pointermove", (event, point) => showRemotenessTooltip(point, event.currentTarget))
+      .on("pointerleave", () => {
+        if (!pinnedRemotenessMark) remotenessTooltip.property("hidden", true);
+      })
+      .on("focus", (event, point) => showRemotenessTooltip(point, event.currentTarget))
+      .on("blur", () => {
+        if (!pinnedRemotenessMark) remotenessTooltip.property("hidden", true);
+      });
   }
 
+  // Reposition pinned tooltips after chart marks are recreated or resized.
+  function refreshPinnedTooltips() {
+    if (pinnedRoadMark) {
+      const mark = d3.select(roadChart).selectAll(".q5-stack-segment")
+        .filter((segment) => segment.key === pinnedRoadMark.key
+          && segment.data.population === pinnedRoadMark.population)
+        .node();
+      if (mark) showRoadTooltip(d3.select(mark).datum(), mark, false, true);
+    }
+    if (pinnedRemotenessMark) {
+      const mark = d3.select(remotenessChart).selectAll(".q5-slope-point")
+        .filter((point) => point.category.key === pinnedRemotenessMark.key
+          && point.population === pinnedRemotenessMark.population)
+        .node();
+      if (mark) showRemotenessTooltip(d3.select(mark).datum(), mark, false, true);
+    }
+  }
+
+  // Refresh both legends and charts from the current filter and selection state.
   function render() {
     addLegend(roadLegend, roadCategories);
     addLegend(remotenessLegend, remotenessCategories);
     drawRoadUserComposition();
     drawRemotenessSlope();
+    refreshPinnedTooltips();
   }
 
+  // Keep pinned tooltips open only while clicks remain on their associated marks.
+  document.addEventListener("click", (event) => {
+    const path = event.composedPath();
+    const clickedRoadMark = path.some((target) =>
+      target instanceof Element && target.matches(".q5-stack-segment")
+    );
+    const clickedRemotenessMark = path.some((target) =>
+      target instanceof Element && target.matches(".q5-slope-point")
+    );
+    if (!clickedRoadMark) hideRoadTooltip();
+    if (!clickedRemotenessMark) hideRemotenessTooltip();
+  });
+
   render();
+  // Redraw both charts when either chart container changes size.
   const resizeObserver = new ResizeObserver(() => {
     window.cancelAnimationFrame(resizeFrame);
     resizeFrame = window.requestAnimationFrame(render);

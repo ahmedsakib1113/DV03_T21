@@ -7,6 +7,7 @@ let wheelLocked = false;
 let unlockTimer;
 let targetSection = 0;
 
+// Opens or closes the mobile navigation and keeps its accessibility state in sync.
 function setMenuOpen(isOpen) {
   navMenu.classList.toggle("show-menu", isOpen);
   navToggle.setAttribute("aria-expanded", String(isOpen));
@@ -29,6 +30,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") setMenuOpen(false);
 });
 
+// Returns the section whose top edge is closest to the top of the viewport.
 function currentSectionIndex() {
   return sections.reduce((closest, section, index) => {
     const distance = Math.abs(section.getBoundingClientRect().top);
@@ -39,6 +41,7 @@ function currentSectionIndex() {
 
 targetSection = currentSectionIndex();
 
+// Advance one section for each wheel gesture, with a short lock during smooth scrolling.
 window.addEventListener("wheel", (event) => {
   if (event.deltaY === 0 || !sections.length) return;
   event.preventDefault();
@@ -54,10 +57,12 @@ window.addEventListener("wheel", (event) => {
   unlockTimer = window.setTimeout(() => { wheelLocked = false; }, 1000);
 }, { passive: false });
 
+// Keep the wheel-navigation target aligned after scrolling finishes.
 window.addEventListener("scrollend", () => {
   targetSection = currentSectionIndex();
 }, { passive: true });
 
+// Update the navigation highlight when a section reaches the center of the viewport.
 const sectionObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
