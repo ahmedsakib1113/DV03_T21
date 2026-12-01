@@ -86,14 +86,24 @@
         <div class="year-filter" id="road-users-year-filter" role="group" aria-label="Select a year for the road users chart"></div>
         <div class="story-grid">
           <figure class="chart-card">
-            <p class="chart-hint">Select a bar to highlight it. Labels show the count and share of the selected year.</p>
+            <p class="chart-hint">Select a bar or a line to follow one road user. The thin dark mark on each bar shows its 2011 level.</p>
+            <div class="legend" id="q5-legend"></div>
             <div class="chart" id="q5-chart"></div>
-            <figcaption>Hospitalised road crash injuries by road user group, Australia. Vehicle occupants include car, heavy transport, van and bus occupants.</figcaption>
+            <div class="e4-link">
+              <p class="e4-link-title" id="q5-link-title" aria-live="polite"></p>
+              <div class="chart e4-trend" id="q5-trend"></div>
+              <div class="legend e4-trend-legend">
+                <span><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#c2621d" stroke-width="3.5"></line></svg>Selected road user</span>
+                <span><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#c3d2d5" stroke-width="1.5"></line></svg>Other road users (select a line)</span>
+              </div>
+            </div>
+            <figcaption>Hospitalised road crash injuries by road user group, Australia. Vehicle occupants include car, heavy transport, van and bus occupants. Changes since 2011 partly reflect the 2012 (Victoria) and 2017 (NSW) admission rule changes.</figcaption>
           </figure>
           <aside class="commentary" aria-labelledby="road-users-commentary-title">
-            <h3 id="road-users-commentary-title">Commentary</h3>
+            <h3 id="road-users-commentary-title">Commentary · 2021</h3>
             <p>Vehicle occupants recorded the largest number of hospitalisations in 2021 (<strong>19,524</strong>), representing approximately <strong>49.4%</strong> of the national total.</p>
             <p>Motorcyclists accounted for <strong>8,883</strong> cases (22.5%) and cyclists for <strong>8,163</strong> (20.7%). Pedestrians recorded <strong>2,334</strong> cases (5.9%).</p>
+            <p>The mix changed over the decade. Cyclist hospitalisations grew fastest, up <strong>51.4%</strong> from 5,391 in 2011, lifting their share from 15.8% to 20.7%. Pedestrian cases fell <strong>15.3%</strong>, the only major group to decline.</p>
             <p class="commentary-note">These counts do not account for differences in travel frequency, distance travelled, or population exposure. They therefore describe the composition of hospitalisations, not the risk per trip or kilometre.</p>
           </aside>
         </div>
@@ -115,20 +125,21 @@
             </div>
             <div class="legend" id="e3-legend"></div>
             <div class="chart" id="e3-chart"></div>
-            <figcaption>Share of hospitalisations and bed days, Australia. The number on the right is bed-day share ÷ case share: above 1× means longer stays than average.</figcaption>
+            <p class="e4-link-title e3-readout" id="e3-readout" aria-live="polite"></p>
+            <figcaption>Share of hospitalisations and bed days, Australia. The bed-day ratio is bed-day share ÷ case share: above 1× means longer stays than average (orange from 1.2×), below 1× means shorter stays (teal at 0.8× or less).</figcaption>
           </figure>
           <aside class="commentary" aria-labelledby="e3-commentary-title">
-            <h3 id="e3-commentary-title">Commentary</h3>
+            <h3 id="e3-commentary-title">Commentary · 2011–2021</h3>
             <div data-e3-view="Road users">
               <p>The groups contributing the most hospitalisations did not always contribute the same share of bed days.</p>
-              <p>Cyclists accounted for <strong>19.02%</strong> of hospitalisations but only <strong>11.13%</strong> of bed days. In contrast, pedestrians accounted for only <strong>6.49%</strong> of hospitalisations but <strong>13.14%</strong> of bed days.</p>
-              <p>Motorcyclists also had a higher bed-day share (25.02%) than hospitalisation share (22.27%).</p>
+              <p>Cyclists accounted for <strong>18.3%</strong> of hospitalisations but only <strong>11.0%</strong> of bed days. In contrast, pedestrians accounted for only <strong>6.9%</strong> of hospitalisations but <strong>13.0%</strong> of bed days, nearly twice their share of cases (1.9×).</p>
+              <p>Motorcyclists also had a higher bed-day share (25.0%) than hospitalisation share (22.5%).</p>
               <p>Therefore, groups with the most hospitalisations were not necessarily those generating the greatest hospital burden.</p>
             </div>
             <div data-e3-view="Age groups" hidden>
-              <p>From 2016 to 2021, people aged 40–64 accounted for the largest shares of both hospitalisations (<strong>32.82%</strong>) and bed days (<strong>34.17%</strong>).</p>
-              <p>However, older age groups showed a disproportionate bed-day burden. People aged 75 and over represented only <strong>6.23%</strong> of hospitalisations but <strong>13.29%</strong> of bed days, while those aged 65–74 accounted for 7.31% of hospitalisations but 11.18% of bed days.</p>
-              <p>In contrast, people aged 8–16 represented 6.61% of hospitalisations but only 3.53% of bed days. These results suggest that hospitalisations among older adults tend to consume more hospital resources relative to their case numbers.</p>
+              <p>Across 2011–2021, people aged 40–64 accounted for the largest shares of both hospitalisations (<strong>32.5%</strong>) and bed days (<strong>34.1%</strong>).</p>
+              <p>However, older age groups showed a disproportionate bed-day burden. People aged 75 and over represented only <strong>6.1%</strong> of hospitalisations but <strong>12.5%</strong> of bed days (2.0×), while those aged 65–74 accounted for 6.8% of hospitalisations but 10.3% of bed days.</p>
+              <p>In contrast, people aged 8–16 represented 6.7% of hospitalisations but only 4.0% of bed days. These results suggest that hospitalisations among older adults tend to consume more hospital resources relative to their case numbers.</p>
               <p class="commentary-note">Bed days indicate healthcare resource use, but they should not be interpreted as a complete measure of injury severity because length of stay may also be affected by treatment needs, comorbidities, discharge arrangements, and other factors.</p>
             </div>
           </aside>
@@ -160,11 +171,11 @@
             <figcaption>Share of each jurisdiction's hospitalisations by road user group. Change periods end in 2021 and start in 2011, except Victoria (2012) and NSW (2017).</figcaption>
           </figure>
           <aside class="commentary" aria-labelledby="e4-commentary-title">
-            <h3 id="e4-commentary-title">Commentary</h3>
+            <h3 id="e4-commentary-title">Commentary · change to 2021</h3>
             <p>Road-user composition did not move in the same direction across Australian jurisdictions.</p>
-            <p><strong>Cyclist shares</strong> increased in New South Wales (+6.42 percentage points), Victoria (+5.32), South Australia (+5.86), Western Australia (+4.33), and especially the Australian Capital Territory (+17.25), but changed little or declined in Queensland, Tasmania, and the Northern Territory.</p>
-            <p><strong>Vehicle-occupant shares</strong> declined in several jurisdictions, including New South Wales (−7.87), but increased in Queensland (+7.54), Tasmania (+5.54), and the Northern Territory (+5.59).</p>
-            <p><strong>Pedestrian shares</strong> declined across every jurisdiction, while motorcyclist changes were mixed.</p>
+            <p><strong>Cyclist shares</strong> increased in New South Wales (+6.4 percentage points), Victoria (+5.3), South Australia (+5.9), Western Australia (+4.3), and especially the Australian Capital Territory (+17.3), but changed little or declined in Queensland (−0.7), Tasmania (−0.1), and the Northern Territory (−0.6).</p>
+            <p><strong>Vehicle-occupant shares</strong> declined in five jurisdictions, most in New South Wales (−7.9) and South Australia (−6.5), but increased in Queensland (+7.5), the Northern Territory (+5.2), and Tasmania (+3.9).</p>
+            <p><strong>Pedestrian shares</strong> declined across every jurisdiction, while motorcyclist changes were mixed, from +2.1 in New South Wales to −7.4 in the Australian Capital Territory.</p>
             <p class="commentary-note">The comparison windows differ because of data comparability: New South Wales begins in 2017, Victoria in 2012, and other jurisdictions in 2011, with all ending in 2021. Suppressed n.p. cells were retained as missing rather than zero; therefore, some aggregated vehicle-occupant shares in smaller jurisdictions may be slight underestimates.</p>
           </aside>
         </div>
@@ -224,7 +235,7 @@
           </li>
           <li>
             <a class="finding-link" href="#e3">Hospital burden</a>
-            <p>Pedestrians and people aged 75+ each had about <strong>6%</strong> of cases but <strong>13%</strong> of bed days: fewer injuries, longer stays.</p>
+            <p>From 2016 to 2021, pedestrians had <strong>6.5%</strong> of cases but <strong>13.1%</strong> of bed days, and people aged 75+ had <strong>6.2%</strong> of cases but <strong>13.3%</strong>: fewer injuries, longer stays.</p>
           </li>
           <li>
             <a class="finding-link" href="#e4">States</a>

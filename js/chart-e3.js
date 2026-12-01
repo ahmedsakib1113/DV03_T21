@@ -1,6 +1,8 @@
 // E3 — Hospital burden: share of hospitalisations vs share of bed days.
 // Dumbbell chart: a circle (cases) and a diamond (bed days) per group, joined by a line.
 // Shape and colour both differ, so the two measures do not rely on colour alone.
+// The groups with the longest and shortest relative stays are annotated on the chart, and the
+// readout under the chart follows the selected row.
 //
 // D3 draws this chart: d3.rollups/d3.sum aggregate the CSV, scaleLinear/scalePoint position the marks,
 // axisBottom draws the axis, d3.symbol draws the diamonds, and data joins create one row per group.
@@ -33,6 +35,8 @@ export async function initE3() {
   }
 
   const state = { view: "Road users", year: PERIOD, highlighted: null };
+  // Age groups are stored as "40-64"; shown with an en dash.
+  const label = (d) => (state.view === "Age groups" ? `Age ${d.group.replace("-", "–")}` : d.group);
 
   // Shares of cases and bed days within the selected view and period.
   // Ratio > 1 means a group's share of bed days is larger than its share of cases (longer stays).
@@ -62,11 +66,21 @@ export async function initE3() {
     document.querySelectorAll("[data-e3-view]").forEach((p) => { p.hidden = p.dataset.e3View !== state.view; });
   }
 
+  // One-line summary of the selected row, or of the longest-stay group when nothing is selected.
+  function updateReadout(data) {
+    const d = data.find((r) => r.group === state.highlighted) || d3.greatest(data, (r) => r.ratio);
+    const longer = d.ratio > 1.05 ? "longer" : d.ratio < 0.95 ? "shorter" : "about average";
+    document.getElementById("e3-readout").innerHTML =
+      `<strong>${label(d)}, ${periodLabel(state.year)}:</strong> ${format.pct(d.caseShare)} of hospitalisations but ${format.pct(d.bedShare)} of bed days ` +
+      `(${d3.format(".1f")(d.ratio)}×), so ${longer === "about average" ? "stays were about average" : `${longer} stays than average`}.` +
+      (state.highlighted ? "" : " <span class=\"e4-note\">Select a row to compare another group.</span>");
+  }
+
   const redraw = responsive(container, (width) => {
     const data = currentData();
-    const label = (d) => (state.view === "Age groups" ? `Age ${d.group}` : d.group);
+    const narrow = width < 520;
     const rowHeight = 40;
-    const margin = { top: 8, right: 52, bottom: 32, left: width < 520 ? 112 : 136 };
+    const margin = { top: 30, right: 60, bottom: 32, left: narrow ? 112 : 136 };
     const height = margin.top + margin.bottom + rowHeight * data.length;
     const svg = svgFor(container, width, height)
       .attr("aria-label", `Dumbbell chart comparing share of hospitalisations and bed days by ${state.view.toLowerCase()}, ${periodLabel(state.year)}`);
@@ -82,10 +96,16 @@ export async function initE3() {
     // D3: axisBottom draws the grid lines and the percentage axis.
     svg.append("g").attr("class", "grid")
       .attr("transform", `translate(0,${height - margin.bottom})`)
-      .call(d3.axisBottom(x).ticks(5).tickSize(-(height - margin.top - margin.bottom)).tickFormat(""));
+      .call(d3.axisBottom(x).ticks(narrow ? 3 : 5).tickSize(-(height - margin.top - margin.bottom)).tickFormat(""));
     svg.append("g").attr("class", "axis")
       .attr("transform", `translate(0,${height - margin.bottom})`)
-      .call(d3.axisBottom(x).ticks(5).tickFormat((v) => `${v}%`));
+      .call(d3.axisBottom(x).ticks(narrow ? 3 : 5).tickFormat((v) => `${v}%`));
+
+    // Heading for the ratio column on the right.
+    const ratioHead = svg.append("text").attr("class", "axis-title")
+      .attr("x", width - margin.right + 10).attr("y", 10);
+    ratioHead.append("tspan").text("Bed-day");
+    ratioHead.append("tspan").attr("x", width - margin.right + 10).attr("dy", "1.1em").text("ratio");
 
     // D3: data join: one label per group.
     svg.append("g").selectAll("text").data(data).join("text")
@@ -117,17 +137,39 @@ export async function initE3() {
       .attr("transform", (d) => `translate(${x(d.bedShare)},0)`)
       .attr("fill", BED_COLOUR);
 
-    // Ratio label on the right edge.
+    // Ratio label on the right edge: orange when stays are clearly longer than average,
+    // teal when clearly shorter, so the column can be scanned without reading every number.
     rowGroups.append("text")
       .attr("class", "value-label")
       .attr("x", width - margin.right + 10).attr("dy", "0.35em")
+      .style("fill", (d) => (d.ratio >= 1.2 ? BED_COLOUR : d.ratio <= 0.8 ? CASE_COLOUR : null))
       .text((d) => `${d3.format(".1f")(d.ratio)}×`);
+
+    // Annotations beside the longest and shortest relative stays, drawn only where they fit.
+    const longest = d3.greatest(data, (d) => d.ratio);
+    const shortest = d3.least(data, (d) => d.ratio);
+    const notes = [
+      { d: longest, full: `Longest relative stays (${d3.format(".1f")(longest.ratio)}×)`, short: "Longest stays" },
+      { d: shortest, full: `Shortest relative stays (${d3.format(".1f")(shortest.ratio)}×)`, short: "Shortest stays" }
+    ];
+    notes.forEach(({ d, full, short }) => {
+      const start = x(Math.max(d.caseShare, d.bedShare)) + 14;
+      const room = width - margin.right - 8 - start;
+      const text = full.length * 6.2 <= room ? full : short.length * 6.2 <= room ? short : null;
+      if (!text) return;
+      svg.append("text").attr("class", "annotation-text")
+        .attr("x", start).attr("y", y(d.group)).attr("dy", "0.35em")
+        .attr("pointer-events", "none")
+        .text(text);
+    });
 
     interactiveMarks(hitAreas, {
       labelFn: (d) => `${label(d)}: ${format.pct(d.caseShare)} of hospitalisations, ${format.pct(d.bedShare)} of bed days, ${periodLabel(state.year)}`,
       tipFn: (d) => `<strong>${label(d)}</strong>Cases: ${format.pct(d.caseShare)}<br>Bed days: ${format.pct(d.bedShare)}<br>Ratio: ${d3.format(".1f")(d.ratio)}×`,
       onSelect: (d) => { state.highlighted = state.highlighted === d.group ? null : d.group; redraw(); }
     });
+
+    updateReadout(data);
   });
 
   makeToggle(document.getElementById("e3-toggle"), [

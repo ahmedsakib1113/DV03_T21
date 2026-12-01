@@ -144,6 +144,15 @@ figcaption { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid #e8eee
 }
 .year-button:hover, .year-button:focus-visible { border-color: var(--teal); }
 .year-button[aria-pressed="true"] { border-color: var(--deep-teal); color: #fff; background: var(--deep-teal); }
+.year-select {
+  display: none; margin: 0 auto; padding: .5rem 2rem .5rem .8rem;
+  border: 1px solid var(--deep-teal); border-radius: .45rem;
+  color: var(--deep-teal); background: #fff; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+}
+@media (max-width: 560px) {
+  .year-filter .year-button { display: none; }
+  .year-select { display: block; }
+}
 
 /* Commentary card beside each chart */
 .commentary {
@@ -272,3 +281,8 @@ figcaption { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid #e8eee
 .e4-note { color: var(--muted); font-size: .82rem; }
 .chart.e4-trend { min-height: 14rem; }
 .annotation-text { fill: #7a3e12; font-size: 11.5px; font-weight: 600; }
+
+/* Road users and hospital burden: axis titles, readout lines, and charts sized by their SVG */
+.axis-title { fill: #5c7177; font-size: 11.5px; font-weight: 600; }
+#q5-chart, #e3-chart { min-height: 0; }
+.e3-readout { margin: .6rem 0 0; }
