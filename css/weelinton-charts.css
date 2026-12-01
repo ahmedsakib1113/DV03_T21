@@ -72,6 +72,18 @@
   box-shadow: 0 8px 26px rgb(22 57 67 / 8%);
 }
 
+.q1-chart-title {
+  position: absolute;
+  z-index: 1;
+  top: .55rem;
+  right: 2.125rem;
+  left: 4.75rem;
+  color: #193e72;
+  font-size: clamp(.7rem, 2.0vw, 1.5rem);
+  line-height: 1.2;
+  text-align: center;
+}
+
 .q1-commentary {
   align-self: stretch;
   padding: clamp(1rem, 2vw, 1.5rem);
@@ -143,7 +155,7 @@
 
 .q1-value-line {
   fill: none;
-  stroke: #193e72;
+  stroke: teal;
   stroke-linejoin: round;
   stroke-linecap: round;
   stroke-width: 2.5;
@@ -151,7 +163,7 @@
 }
 
 .q1-bar {
-  fill: #8eb6e8;
+  fill: teal;
   transition: fill .15s, opacity .15s;
 }
 
@@ -160,7 +172,7 @@
 }
 
 .q1-bar.is-highlighted {
-  fill: #2365bd;
+  fill: deep-teal;
 }
 
 .q1-bar.is-peak {
