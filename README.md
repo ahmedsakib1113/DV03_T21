@@ -1,41 +1,40 @@
-# COS30045-Data-Visualization-Project
-Group project for COS30045 Data Visualisation at Swinburne Sarawak.
+# DV03_T21 — RoadInsight
 
-## [🌐 View the interactive website](https://ahmedsakib1113.github.io/DV03_T21/)
+COS30045 Data Visualisation team project (Swinburne Sarawak, Semester 2 2026).
+An interactive D3 data story about hospitalised road crash injuries in Australia, 2011–2021, using BITRE Hospitalised Injury Data.
+
+**Website (Vercel):** _add link after deployment_
+
+## Research questions
+
+| Section | Question | Chart |
+| --- | --- | --- |
+| Q1 | How did hospitalised road traffic injuries change between 2011 and 2021? | Column chart with average line and reporting notes |
+| Q5 | Which road user groups were hospitalised in 2021? | Sorted horizontal bars (count / share toggle) |
+| E3 | Do the groups with the most cases also use the most bed days? | Dumbbell chart (road users / age groups toggle) |
+| E4 | Did the road-user mix change the same way in every jurisdiction? | Heatmap (change / 2021 share toggle) |
+| E5 | How did First Nations road-user and remoteness patterns change? | Multi-line chart (road users / remoteness toggle) |
 
 ## Project structure
 
 | Path | Purpose |
 | --- | --- |
-| `index.html` | Research questions, chart containers, and reference explanations |
-| `css/style.css` | Page layout, chart styles, and responsive rules |
-| `js/main.js` | Page startup, navigation, and chart analysis order |
-| `js/global-filters.js` | Full-dataset aggregation and calculated explanations |
-| `js/d3-charts.js` | D3 rendering, selection, tooltips, tables, and CSV downloads |
-| `data/` | Processed chart values and Australian state boundaries; see [data notes](data/README.md) |
-| `assets/vendor/` | Local D3 library and its licence |
-| `scripts/` | Data builders, asset versioning, and site checks |
-| `Yibo data/` | Original workbooks, CSV exports, chart images, and investigation materials |
-| `PROJECT_PLAN.md` | Team plan and research questions |
+| `index.html` | Page content: intro, five story sections, conclusion and sources |
+| `css/style.css` | Layout, colours, chart styles and responsive rules |
+| `js/main.js` | Navigation menu, active-section highlighting, chart start-up |
+| `js/utils.js` | Shared helpers: CSV loading, formats, toggles, tooltip, keyboard access, data tables |
+| `js/chart-*.js` | One module per chart (Q1, Q5, E3, E4, E5) |
+| `data/` | KNIME CSV exports used by the charts (see [data notes](data/README.md)) |
+| `assets/vendor/` | Local copy of D3 v7 and its licence |
+| `Yibo data/` | Original BITRE workbooks, KNIME workflow and exploratory outputs |
 
 ## Run locally
 
-Open `index.html` with VS Code Live Server, or run `python -m http.server 8000` from this folder and visit <http://localhost:8000>. The charts fetch JSON files, so use a local server.
+The charts load CSV files, so open the site through a local server, not by double-clicking `index.html`:
 
-## Maintain and verify
+- VS Code: right-click `index.html` → **Open with Live Server**, or
+- Terminal (Windows PowerShell): `python -m http.server 8000`, then open <http://localhost:8000>.
 
-After changing styles, scripts, or chart data, refresh the asset version:
+## Deploy
 
-```powershell
-node scripts/version-assets.cjs
-```
-
-Run the existing interaction and HTTP loading checks with Node.js and an installed `jsdom` package:
-
-```powershell
-node scripts/verify-site.cjs
-node scripts/verify-loading.cjs
-```
-
-Both checks also accept the path to an existing `jsdom` package as their first argument. Data rebuilding commands and source definitions are documented in [data/README.md](data/README.md).
-
+Import the GitHub repository into Vercel as a static site (Framework preset: **Other**, no build command, output directory: project root).

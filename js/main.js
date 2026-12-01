@@ -1,67 +1,46 @@
-"use strict";
+// Entry point: mobile menu, active-section highlighting in the nav, and chart start-up.
 
-// Page startup, chart analysis order, and question navigation.
-(() => {
-  const questions = [...document.querySelectorAll(".research-content > .question-section")];
-  const navigation = [...document.querySelectorAll(".question-nav a")];
-  const workspace = document.getElementById("research-workspace");
-  let activeQuestion;
+import { initQ1 } from "./chart-q1.js";
+import { initQ5 } from "./chart-q5.js";
+import { initE3 } from "./chart-e3.js";
+import { initE4 } from "./chart-e4.js";
+import { initE5 } from "./chart-e5.js";
 
-  function markCurrent(id) {
-    navigation.forEach(link => {
-      if (link.hash === "#" + id) link.setAttribute("aria-current", "true");
+const menu = document.getElementById("nav-menu");
+const toggle = document.getElementById("nav-toggle");
+
+function setMenuOpen(isOpen) {
+  menu.classList.toggle("is-open", isOpen);
+  toggle.setAttribute("aria-expanded", String(isOpen));
+  toggle.querySelector(".visually-hidden").textContent = isOpen ? "Close menu" : "Open menu";
+}
+
+toggle.addEventListener("click", () => setMenuOpen(!menu.classList.contains("is-open")));
+menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setMenuOpen(false)));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setMenuOpen(false);
+});
+
+// Highlight the nav link for the section currently in the middle of the screen.
+const links = [...document.querySelectorAll(".nav-link")];
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    links.forEach((link) => {
+      const active = link.getAttribute("href") === `#${entry.target.id}`;
+      link.classList.toggle("is-active", active);
+      if (active) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
     });
-  }
+  });
+}, { rootMargin: "-45% 0px -50% 0px" });
+document.querySelectorAll("main > section").forEach((section) => observer.observe(section));
 
-  function showLocation(moveFocus = false) {
-    const previous = activeQuestion;
-    const hash = window.location.hash;
-    activeQuestion = questions.find(section => "#" + section.id === hash);
-    document.documentElement.toggleAttribute("data-question-view", Boolean(activeQuestion));
-    workspace.hidden = !activeQuestion;
-    questions.forEach(section => section.classList.toggle("is-focused-question", section === activeQuestion));
-    markCurrent(activeQuestion?.id ?? (hash === "#sources" ? "sources" : null));
-
-    if (activeQuestion) {
-      if (activeQuestion !== previous) window.RoadInsightCharts.resizeQuestion(activeQuestion.id);
-      if (moveFocus) {
-        const heading = activeQuestion.querySelector("h2");
-        heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
-        window.scrollTo({ top: 0, behavior: "instant" });
-      }
-    } else if (previous) {
-      const target = document.getElementById(hash.slice(1)) || document.getElementById("research-questions");
-      target.scrollIntoView({ behavior: "instant" });
-    }
-  }
-
-  async function init() {
-    document.querySelectorAll(".question-nav a, .question-list a, .hero-map-link, .question-pager a").forEach(link => {
-      if (!questions.some(section => "#" + section.id === link.hash)) return;
-      link.addEventListener("click", event => {
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        if (window.location.hash !== link.hash) window.history.pushState(null, "", link.hash);
-        showLocation(true);
-      });
-    });
-    window.addEventListener("hashchange", () => showLocation(true));
-    let resizeFrame;
-    window.addEventListener("resize", () => {
-      cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(() => {
-        if (activeQuestion) window.RoadInsightCharts.resizeQuestion(activeQuestion.id);
-      });
-    });
-    showLocation();
-    const chartsReady = await window.RoadInsightCharts.init();
-    if (!chartsReady) return;
-    if (activeQuestion) window.RoadInsightCharts.resizeQuestion(activeQuestion.id);
-
-    document.documentElement.dataset.chartsReady = "true";
-  }
-
-  init();
-})();
+// Charts load independently, so one failed data file does not stop the others.
+if (window.d3) {
+  [initQ1, initQ5, initE3, initE4, initE5].forEach((init) => init().catch((error) => console.error(error)));
+} else {
+  document.querySelectorAll(".chart").forEach((chart) => {
+    chart.textContent = "The D3 library could not be loaded, so the charts cannot be shown.";
+  });
+}
