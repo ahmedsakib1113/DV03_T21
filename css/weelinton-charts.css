@@ -129,13 +129,13 @@
 }
 
 .q1-average-line {
-  stroke: #bd6b2e;
+  stroke: #333333;
   stroke-dasharray: 7 5;
   stroke-width: 2;
 }
 
 .q1-average-label {
-  fill: #9a5525;
+  fill: #333333;
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -168,7 +168,7 @@
 }
 
 .q1-bar.is-highlighted.is-peak {
-  fill: #2365bd;
+  fill: #e87524;
 }
 
 .q1-point {
@@ -409,6 +409,7 @@
 .q5-commentary {
   min-width: 0;
   align-self: stretch;
+  
 }
 
 /* Narrow screens: stack the layouts. Sections here grow with their content,
@@ -428,7 +429,7 @@
   .q5-legend { font-size: .62rem; }
 
   .q1-commentary { padding: .8rem 1rem; }
-  .q1-commentary p { font-size: .8rem; }
+  .q1-commentary p {  margin: 0 0 .7rem; color: #3f5560; font-size: .9rem; line-height: 1.6 }
 }
 
 /* National trend: the commentary card ends with its text instead of stretching to the chart's height. */
@@ -447,5 +448,10 @@
 #e5 .tick text.fn-axis-on { fill: #152939; font-weight: 800; }
 .fn-point-label { font-size: 11px; font-weight: 800; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 #e5 .q5-commentary { align-self: start; }
+.q5-commentary h3 { font-size: 1.15rem; }
+.q5-commentary p {  margin: 0 0 .7rem; color: #3f5560; font-size: .9rem; line-height: 1.6}
+@media (width > 760px) {
+  #e5 .q5-commentary { margin-top: calc(2.2rem + clamp(.45rem, 1.2vw, 1rem)); }
+}
 /* His charts took their height from the row; inside the new column they need an explicit one. */
 #e5 .fn-main .q5-chart { flex: none; height: clamp(240px, 36vh, 340px); }

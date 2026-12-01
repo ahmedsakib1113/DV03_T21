@@ -62,11 +62,11 @@
   function tooltipText(d) {
     const difference = d.count - average;
     const relation = difference >= 0 ? "above" : "below";
-    return `<strong>${d.year}</strong><br>${formatCount(d.count)} · ${formatCount(Math.abs(difference))} ${relation} average`;
+    return `<strong>${d.year}</strong><br>${formatCount(d.count)} hospitalisations · ${formatCount(Math.abs(difference))} ${relation} average`;
   }
 
   // Keep the tooltip above its point and within the visible browser width.
-  function placeTooltip(target) {
+  function placeTooltip(target, yOffset = 0) {
     const bounds = container.getBoundingClientRect();
     const markBounds = target.getBoundingClientRect();
     const gap = 36;
@@ -79,18 +79,18 @@
       window.innerWidth - tooltipBounds.width - 4,
       anchorX - tooltipBounds.width / 2
     ));
-    const top = Math.max(4, anchorY - tooltipBounds.height - gap);
+    const top = Math.max(4, anchorY - tooltipBounds.height - gap - yOffset);
     tooltip
       .style("left", `${viewportLeft - bounds.left}px`)
       .style("top", `${top}px`);
   }
 
   // Show a tooltip on hover/focus, or pin it to a clicked year until another click.
-  function showTooltip(d, target, pin = false, force = false) {
+  function showTooltip(d, target, pin = false, force = false, yOffset = 0) {
     if (pinnedYear !== null && !pin && !force) return;
     if (pin) pinnedYear = d.year;
     tooltip.html(tooltipText(d));
-    placeTooltip(target);
+    placeTooltip(target, yOffset);
   }
 
   // Dismiss a pinned tooltip after a click outside the chart marks.
@@ -183,7 +183,7 @@
         }
       })
       .on("pointerenter pointermove", (event, d) => {
-        showTooltip(d, event.currentTarget);
+        showTooltip(d, event.currentTarget, false, false, 80);
       })
       .on("pointerleave", hideTransientTooltip)
       .on("focus", (event, d) => {
@@ -240,7 +240,7 @@
         }
       })
       .on("pointerenter pointermove", (event, d) => {
-        showTooltip(d, event.currentTarget);
+        showTooltip(d, event.currentTarget, false, false, 80);
       })
       .on("pointerleave", hideTransientTooltip)
       .on("focus", (event, d) => {
