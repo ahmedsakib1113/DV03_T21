@@ -1,10 +1,10 @@
 // Entry point: mobile menu, active-section highlighting in the nav, and chart start-up.
 
-import { initQ1 } from "./chart-q1.js";
+// Q1 (National trend) and E5 (First Nations) use Weelinton's charts:
+// Weelinton_Q1.js and Weelinton_Q5.js, loaded from index.html.
 import { initQ5 } from "./chart-q5.js";
 import { initE3 } from "./chart-e3.js";
 import { initE4 } from "./chart-e4.js";
-import { initE5 } from "./chart-e5.js";
 
 const menu = document.getElementById("nav-menu");
 const toggle = document.getElementById("nav-toggle");
@@ -38,7 +38,7 @@ document.querySelectorAll("main > section").forEach((section) => observer.observ
 
 // Charts load independently, so one failed data file does not stop the others.
 if (window.d3) {
-  [initQ1, initQ5, initE3, initE4, initE5].forEach((init) => init().catch((error) => console.error(error)));
+  [initQ5, initE3, initE4].forEach((init) => init().catch((error) => console.error(error)));
 } else {
   document.querySelectorAll(".chart").forEach((chart) => {
     chart.textContent = "The D3 library could not be loaded, so the charts cannot be shown.";

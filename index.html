@@ -7,7 +7,10 @@
   <title>RoadInsight | Hospitalised Road Crash Injuries in Australia</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="assets/vendor/d3.v7.min.js" defer></script>
+  <link rel="stylesheet" href="css/weelinton-charts.css">
   <script src="js/main.js" type="module"></script>
+  <script src="Weelinton_Q1.js" defer></script>
+  <script src="Weelinton_Q5.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#q1">Skip to the charts</a>
@@ -52,21 +55,17 @@
           <p class="eyebrow">01 · National trend</p>
           <h2 id="q1-title">How did hospitalisations change between 2011 and 2021?</h2>
         </header>
-        <div class="story-grid">
-          <figure class="chart-card">
-            <div class="chart-toolbar">
-              <p class="chart-hint">Select a year to compare it with 2011 and the year before.</p>
-              <div class="toggle" id="q1-toggle" role="group" aria-label="Annotations"></div>
-            </div>
-            <div class="chart" id="q1-chart"></div>
-            <figcaption>Hospitalised road crash injuries per year, Australia. Dashed line: 2011–2021 average.</figcaption>
-            <details class="data-table"><summary>View data table</summary><div id="q1-table"></div></details>
-          </figure>
-          <aside class="insight" aria-live="polite">
-            <h3>What it shows</h3>
-            <p class="insight-figure" id="q1-figure"></p>
-            <p id="q1-readout"></p>
-            <p class="insight-note">Victoria (2012) and New South Wales (mid-2017) changed hospital admission criteria, so part of the rise may reflect reporting, not more crashes.</p>
+        <!-- Chart and commentary by Weelinton (Weelinton_Q1.js). -->
+        <p class="weelinton-subtitle">Hospitalised road traffic injuries in Australia, 2011–2021</p>
+        <div class="q1-layout">
+          <div class="q1-visualization">
+            <div class="q1-year-filter" id="q1-year-filter" role="group" aria-label="Highlight a year"></div>
+            <div class="q1-chart" id="q1-chart" aria-label="National hospitalisation counts chart"></div>
+            <p class="q1-chart-note">Bars and line show annual hospitalisations. The dashed line marks the 2011–2021 average.</p>
+          </div>
+          <aside class="q1-commentary" aria-labelledby="q1-commentary-title">
+            <h3 id="q1-commentary-title">Commentary</h3>
+            <p>Annual hospitalisations generally increased from 34,033 in 2011 to a peak of 39,866 in 2019. Across the period, the annual average was 37,353 hospitalisations.</p>
           </aside>
         </div>
       </div>
@@ -156,23 +155,30 @@
       <div class="wrap">
         <header class="story-head">
           <p class="eyebrow">05 · First Nations peoples</p>
-          <h2 id="e5-title">How did First Nations road injury patterns change?</h2>
+          <h2 id="e5-title">How do First Nations road-user and remoteness patterns compare?</h2>
         </header>
-        <div class="story-grid">
-          <figure class="chart-card">
-            <div class="chart-toolbar">
-              <p class="chart-hint">Hover over or select a year to read every line.</p>
-              <div class="toggle" id="e5-toggle" role="group" aria-label="View"></div>
-            </div>
-            <div class="chart" id="e5-chart"></div>
-            <figcaption id="e5-caption">Share of First Nations hospitalisations, 2011–2021.</figcaption>
-            <details class="data-table"><summary>View data table</summary><div id="e5-table"></div></details>
-          </figure>
-          <aside class="insight" aria-live="polite">
-            <h3>What it shows</h3>
-            <p class="insight-figure" id="e5-figure"></p>
-            <p id="e5-readout"></p>
-            <p class="insight-note" id="e5-note"></p>
+        <!-- Charts and commentary by Weelinton (Weelinton_Q5.js). -->
+        <p class="weelinton-subtitle">Compare hospitalisation composition by population group</p>
+        <div class="q5-year-filter" id="q5-year-filter" role="group" aria-label="Select year for the First Nations charts"></div>
+        <div class="q5-layout">
+          <div class="q5-charts">
+            <article class="q5-panel">
+              <h3>Road-user composition</h3>
+              <p class="q5-panel-subtitle">Share of hospitalisations by population (%)</p>
+              <div class="q5-chart" id="q5-road-chart" aria-label="100 percent stacked bars comparing road-user composition"></div>
+              <div class="q5-legend" id="q5-road-legend" aria-label="Road-user categories"></div>
+            </article>
+            <article class="q5-panel">
+              <h3>Remoteness pattern</h3>
+              <p class="q5-panel-subtitle">Share of hospitalisations by remoteness (%)</p>
+              <div class="q5-chart" id="q5-remoteness-chart" aria-label="Slopegraph comparing remoteness shares"></div>
+              <div class="q5-legend" id="q5-remoteness-legend" aria-label="Remoteness categories"></div>
+            </article>
+          </div>
+          <aside class="q5-commentary q1-commentary" aria-labelledby="q5-commentary-title">
+            <h3 id="q5-commentary-title">Commentary</h3>
+            <p>The 2011–2021 remoteness slopegraph shows that 69.2% of Non-Indigenous injuries occurred in Major Cities, compared to only 2.1% in Remote areas. In contrast, 65.7% of First Nations injuries occurred in Regional (39.8%) and Remote (25.9%) areas.</p>
+            <p>The road-user breakdown in the 100% stacked bar chart further highlights these differences. First Nations peoples have higher proportions of car occupant (54.3% vs. 48.2%) and pedestrian injuries (12.1% vs. 6.8%), but a lower proportion of pedal cyclist injuries (11.1% vs. 19.0%) compared to Non-Indigenous Australians. This suggests that road safety concerns for First Nations communities are more closely linked to car travel and pedestrian exposure, particularly in regional and remote areas.</p>
           </aside>
         </div>
       </div>
@@ -203,7 +209,7 @@
           </li>
           <li>
             <a class="finding-link" href="#e5">First Nations</a>
-            <p>Motorcyclists grew from <strong>16.9% to 24.5%</strong> of First Nations cases, while cyclist shares grew in most states.</p>
+            <p><strong>65.7%</strong> of First Nations cases were in regional and remote areas, compared with about 31% of Non-Indigenous cases. Car occupant and pedestrian shares were also higher.</p>
           </li>
         </ol>
         <div class="limits">
