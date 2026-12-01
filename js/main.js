@@ -5,6 +5,8 @@
 import { initQ5 } from "./chart-q5.js";
 import { initE3 } from "./chart-e3.js";
 import { initE4 } from "./chart-e4.js";
+import { initHomepageMap } from "./homepage-map.js";
+import { initFirstNationsLink } from "./first-nations-link.js";
 
 const menu = document.getElementById("nav-menu");
 const toggle = document.getElementById("nav-toggle");
@@ -37,8 +39,11 @@ const observer = new IntersectionObserver((entries) => {
 document.querySelectorAll("main > section").forEach((section) => observer.observe(section));
 
 // Charts load independently, so one failed data file does not stop the others.
+// D3: the charts need D3 (assets/vendor/d3.v7.min.js); if it failed to load, show a message instead.
 if (window.d3) {
-  [initQ5, initE3, initE4].forEach((init) => init().catch((error) => console.error(error)));
+  // Listens for Weelinton's First Nations charts, so it starts before Weelinton_Q5.js runs.
+  initFirstNationsLink();
+  [initHomepageMap, initQ5, initE3, initE4].forEach((init) => init().catch((error) => console.error(error)));
 } else {
   document.querySelectorAll(".chart").forEach((chart) => {
     chart.textContent = "The D3 library could not be loaded, so the charts cannot be shown.";

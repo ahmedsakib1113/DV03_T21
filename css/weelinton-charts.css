@@ -2,11 +2,11 @@
    Copied from Weelinton.css. His page-level rules (full-height sections,
    navigation and fonts) are left out so the charts fit the RoadInsight layout. */
 
-#q1, #e5 { --first-color: hsl(220, 90%, 52%); }
+/* Year buttons use the site's deep teal so every section's buttons match. */
+#q1, #e5 { --first-color: #103544; }
 
 /* His page reset every margin to 0; the site does not, so reset the chart text here. */
 .q1-layout h3, .q1-layout p, .q5-layout h3, .q5-layout p { margin: 0; }
-.q5-year-filter { margin: 0 auto .9rem; }
 
 .weelinton-subtitle { margin: -.6rem 0 1rem; color: #53636e; font-size: clamp(.95rem, 1.5vw, 1.1rem); }
 
@@ -230,12 +230,6 @@
   text-align: center;
 }
 
-.q5-filter-label {
-  color: #667386;
-  font-size: .68rem;
-  font-weight: 400;
-}
-
 .q5-year-filter {
   display: flex;
   width: min(100%, 88rem);
@@ -378,13 +372,6 @@
   text-anchor: start;
 }
 
-.q5-total-label {
-  fill: #536173;
-  font-family: inherit;
-  font-size: 9px;
-  font-weight: 600;
-}
-
 .q5-stack-segment {
   stroke: #fff;
   stroke-width: 1;
@@ -419,20 +406,10 @@
   cursor: pointer;
 }
 
-.q5-chart-note {
-  width: min(100%, 88rem);
-  color: #667386;
-  font-size: .68rem;
-  font-weight: 400;
-  line-height: 1.35;
-  text-align: center;
-}
-
 .q5-commentary {
   min-width: 0;
   align-self: stretch;
 }
-
 
 /* Narrow screens: stack the layouts. Sections here grow with their content,
    so the charts keep a fixed height instead of filling a full-screen section. */
@@ -453,3 +430,22 @@
   .q1-commentary { padding: .8rem 1rem; }
   .q1-commentary p { font-size: .8rem; }
 }
+
+/* National trend: the commentary card ends with its text instead of stretching to the chart's height. */
+#q1 .q1-commentary { align-self: start; }
+
+/* Year buttons: centred above the charts, same size and spacing as the other sections. */
+.q1-year-filter, .q5-year-filter { width: 100%; margin: 0 0 1rem; gap: .4rem; justify-content: center; }
+.q5-year-button { min-width: 3.4rem; padding: .45rem .65rem; border-radius: .45rem; font-size: .82rem; }
+
+/* First Nations cross-linking (js/first-nations-link.js): the population highlighted in one chart is
+   highlighted in the other. Weelinton's charts sit in a column under the readout line. */
+.fn-main { display: flex; min-width: 0; flex-direction: column; gap: clamp(.45rem, 1.2vw, 1rem); }
+.fn-main .fn-hint { min-height: 2.6em; margin: 0; text-align: center; }
+.fn-hint strong { color: var(--deep-teal); }
+#e5 .fn-dim { opacity: .22; transition: opacity .15s; }
+#e5 .tick text.fn-axis-on { fill: #152939; font-weight: 800; }
+.fn-point-label { font-size: 11px; font-weight: 800; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+#e5 .q5-commentary { align-self: start; }
+/* His charts took their height from the row; inside the new column they need an explicit one. */
+#e5 .fn-main .q5-chart { flex: none; height: clamp(240px, 36vh, 340px); }

@@ -1,0 +1,353 @@
+State,Year,Road user group,Hospitalisations,State total,Share (%)
+NSW,2011,Vehicle occupants,5599,10618,52.7312
+NSW,2011,Motorcyclists,2393,10618,22.5372
+NSW,2011,Cyclists,1487,10618,14.0045
+NSW,2011,Pedestrians,967,10618,9.1072
+NSW,2012,Vehicle occupants,5740,11121,51.6141
+NSW,2012,Motorcyclists,2626,11121,23.613
+NSW,2012,Cyclists,1667,11121,14.9897
+NSW,2012,Pedestrians,955,11121,8.5874
+NSW,2013,Vehicle occupants,5861,11421,51.3177
+NSW,2013,Motorcyclists,2570,11421,22.5024
+NSW,2013,Cyclists,1835,11421,16.0669
+NSW,2013,Pedestrians,993,11421,8.6945
+NSW,2014,Vehicle occupants,5644,11313,49.8895
+NSW,2014,Motorcyclists,2636,11313,23.3006
+NSW,2014,Cyclists,1902,11313,16.8125
+NSW,2014,Pedestrians,1000,11313,8.8394
+NSW,2015,Vehicle occupants,5752,11084,51.8946
+NSW,2015,Motorcyclists,2459,11084,22.1851
+NSW,2015,Cyclists,1793,11084,16.1765
+NSW,2015,Pedestrians,951,11084,8.5799
+NSW,2016,Vehicle occupants,5953,11474,51.8825
+NSW,2016,Motorcyclists,2648,11474,23.0783
+NSW,2016,Cyclists,1775,11474,15.4698
+NSW,2016,Pedestrians,964,11474,8.4016
+NSW,2017,Vehicle occupants,5633,11016,51.1347
+NSW,2017,Motorcyclists,2526,11016,22.9303
+NSW,2017,Cyclists,1791,11016,16.2582
+NSW,2017,Pedestrians,929,11016,8.4332
+NSW,2018,Vehicle occupants,4780,9794,48.8054
+NSW,2018,Motorcyclists,2347,9794,23.9637
+NSW,2018,Cyclists,1681,9794,17.1636
+NSW,2018,Pedestrians,823,9794,8.4031
+NSW,2019,Vehicle occupants,4673,9942,47.0026
+NSW,2019,Motorcyclists,2565,9942,25.7996
+NSW,2019,Cyclists,1678,9942,16.8779
+NSW,2019,Pedestrians,858,9942,8.6301
+NSW,2020,Vehicle occupants,4191,9274,45.1909
+NSW,2020,Motorcyclists,2335,9274,25.1779
+NSW,2020,Cyclists,1950,9274,21.0265
+NSW,2020,Pedestrians,660,9274,7.1167
+NSW,2021,Vehicle occupants,3895,9003,43.2634
+NSW,2021,Motorcyclists,2253,9003,25.025
+NSW,2021,Cyclists,2042,9003,22.6813
+NSW,2021,Pedestrians,649,9003,7.2087
+Vic,2011,Vehicle occupants,5127,9326,54.9753
+Vic,2011,Motorcyclists,1622,9326,17.3922
+Vic,2011,Cyclists,1687,9326,18.0892
+Vic,2011,Pedestrians,739,9326,7.9241
+Vic,2012,Vehicle occupants,4285,8098,52.9143
+Vic,2012,Motorcyclists,1505,8098,18.5848
+Vic,2012,Cyclists,1530,8098,18.8936
+Vic,2012,Pedestrians,675,8098,8.3354
+Vic,2013,Vehicle occupants,3889,7784,49.9615
+Vic,2013,Motorcyclists,1521,7784,19.5401
+Vic,2013,Cyclists,1583,7784,20.3366
+Vic,2013,Pedestrians,673,7784,8.6459
+Vic,2014,Vehicle occupants,4292,8523,50.3579
+Vic,2014,Motorcyclists,1654,8523,19.4063
+Vic,2014,Cyclists,1819,8523,21.3423
+Vic,2014,Pedestrians,643,8523,7.5443
+Vic,2015,Vehicle occupants,4788,9198,52.0548
+Vic,2015,Motorcyclists,1694,9198,18.417
+Vic,2015,Cyclists,1894,9198,20.5914
+Vic,2015,Pedestrians,700,9198,7.6104
+Vic,2016,Vehicle occupants,5573,10360,53.7934
+Vic,2016,Motorcyclists,1806,10360,17.4324
+Vic,2016,Cyclists,2008,10360,19.3822
+Vic,2016,Pedestrians,800,10360,7.722
+Vic,2017,Vehicle occupants,5794,10794,53.678
+Vic,2017,Motorcyclists,1979,10794,18.3343
+Vic,2017,Cyclists,2089,10794,19.3533
+Vic,2017,Pedestrians,786,10794,7.2818
+Vic,2018,Vehicle occupants,6385,11453,55.7496
+Vic,2018,Motorcyclists,1944,11453,16.9737
+Vic,2018,Cyclists,2144,11453,18.72
+Vic,2018,Pedestrians,830,11453,7.247
+Vic,2019,Vehicle occupants,6254,11392,54.8982
+Vic,2019,Motorcyclists,1939,11392,17.0207
+Vic,2019,Cyclists,2215,11392,19.4435
+Vic,2019,Pedestrians,815,11392,7.1541
+Vic,2020,Vehicle occupants,4855,9884,49.1198
+Vic,2020,Motorcyclists,1682,9884,17.0174
+Vic,2020,Cyclists,2645,9884,26.7604
+Vic,2020,Pedestrians,558,9884,5.6455
+Vic,2021,Vehicle occupants,5651,11130,50.7727
+Vic,2021,Motorcyclists,1967,11130,17.673
+Vic,2021,Cyclists,2695,11130,24.2138
+Vic,2021,Pedestrians,682,11130,6.1276
+Qld,2011,Vehicle occupants,3000,6322,47.4533
+Qld,2011,Motorcyclists,1781,6322,28.1715
+Qld,2011,Cyclists,955,6322,15.106
+Qld,2011,Pedestrians,443,6322,7.0073
+Qld,2012,Vehicle occupants,3429,6813,50.3303
+Qld,2012,Motorcyclists,1776,6813,26.0678
+Qld,2012,Cyclists,1054,6813,15.4704
+Qld,2012,Pedestrians,416,6813,6.106
+Qld,2013,Vehicle occupants,3913,7821,50.032
+Qld,2013,Motorcyclists,2047,7821,26.1731
+Qld,2013,Cyclists,1321,7821,16.8904
+Qld,2013,Pedestrians,400,7821,5.1144
+Qld,2014,Vehicle occupants,3816,7725,49.3981
+Qld,2014,Motorcyclists,2070,7725,26.7961
+Qld,2014,Cyclists,1333,7725,17.2557
+Qld,2014,Pedestrians,372,7725,4.8155
+Qld,2015,Vehicle occupants,4244,8306,51.0956
+Qld,2015,Motorcyclists,2144,8306,25.8127
+Qld,2015,Cyclists,1378,8306,16.5904
+Qld,2015,Pedestrians,427,8306,5.1409
+Qld,2016,Vehicle occupants,4500,8702,51.7123
+Qld,2016,Motorcyclists,2159,8702,24.8104
+Qld,2016,Cyclists,1442,8702,16.5709
+Qld,2016,Pedestrians,455,8702,5.2287
+Qld,2017,Vehicle occupants,4810,9134,52.6604
+Qld,2017,Motorcyclists,2208,9134,24.1734
+Qld,2017,Cyclists,1542,9134,16.882
+Qld,2017,Pedestrians,439,9134,4.8062
+Qld,2018,Vehicle occupants,5092,9381,54.2799
+Qld,2018,Motorcyclists,2320,9381,24.7308
+Qld,2018,Cyclists,1408,9381,15.0091
+Qld,2018,Pedestrians,430,9381,4.5837
+Qld,2019,Vehicle occupants,5098,9515,53.5786
+Qld,2019,Motorcyclists,2322,9515,24.4036
+Qld,2019,Cyclists,1531,9515,16.0904
+Qld,2019,Pedestrians,444,9515,4.6663
+Qld,2020,Vehicle occupants,5114,9801,52.1783
+Qld,2020,Motorcyclists,2447,9801,24.9668
+Qld,2020,Cyclists,1684,9801,17.1819
+Qld,2020,Pedestrians,414,9801,4.2241
+Qld,2021,Vehicle occupants,5745,10447,54.9919
+Qld,2021,Motorcyclists,2598,10447,24.8684
+Qld,2021,Cyclists,1504,10447,14.3965
+Qld,2021,Pedestrians,448,10447,4.2883
+SA,2011,Vehicle occupants,1308,2359,55.4472
+SA,2011,Motorcyclists,460,2359,19.4998
+SA,2011,Cyclists,379,2359,16.0661
+SA,2011,Pedestrians,176,2359,7.4608
+SA,2012,Vehicle occupants,1182,2311,51.1467
+SA,2012,Motorcyclists,451,2311,19.5154
+SA,2012,Cyclists,401,2311,17.3518
+SA,2012,Pedestrians,196,2311,8.4812
+SA,2013,Vehicle occupants,1167,2221,52.5439
+SA,2013,Motorcyclists,455,2221,20.4863
+SA,2013,Cyclists,400,2221,18.0099
+SA,2013,Pedestrians,172,2221,7.7443
+SA,2014,Vehicle occupants,1135,2381,47.669
+SA,2014,Motorcyclists,557,2381,23.3935
+SA,2014,Cyclists,494,2381,20.7476
+SA,2014,Pedestrians,162,2381,6.8039
+SA,2015,Vehicle occupants,1228,2467,49.7771
+SA,2015,Motorcyclists,549,2467,22.2537
+SA,2015,Cyclists,517,2467,20.9566
+SA,2015,Pedestrians,121,2467,4.9047
+SA,2016,Vehicle occupants,1367,2654,51.5072
+SA,2016,Motorcyclists,546,2654,20.5727
+SA,2016,Cyclists,527,2654,19.8568
+SA,2016,Pedestrians,168,2654,6.3301
+SA,2017,Vehicle occupants,1212,2394,50.6266
+SA,2017,Motorcyclists,531,2394,22.1805
+SA,2017,Cyclists,469,2394,19.5906
+SA,2017,Pedestrians,127,2394,5.3049
+SA,2018,Vehicle occupants,1227,2489,49.2969
+SA,2018,Motorcyclists,559,2489,22.4588
+SA,2018,Cyclists,496,2489,19.9277
+SA,2018,Pedestrians,148,2489,5.9462
+SA,2019,Vehicle occupants,1142,2457,46.4794
+SA,2019,Motorcyclists,562,2457,22.8734
+SA,2019,Cyclists,526,2457,21.4082
+SA,2019,Pedestrians,167,2457,6.7969
+SA,2020,Vehicle occupants,1164,2503,46.5042
+SA,2020,Motorcyclists,583,2503,23.292
+SA,2020,Cyclists,593,2503,23.6916
+SA,2020,Pedestrians,131,2503,5.2337
+SA,2021,Vehicle occupants,1287,2632,48.8982
+SA,2021,Motorcyclists,556,2632,21.1246
+SA,2021,Cyclists,577,2632,21.9225
+SA,2021,Pedestrians,172,2632,6.535
+WA,2011,Vehicle occupants,1714,3442,49.7966
+WA,2011,Motorcyclists,867,3442,25.1888
+WA,2011,Cyclists,530,3442,15.398
+WA,2011,Pedestrians,261,3442,7.5828
+WA,2012,Vehicle occupants,1667,3493,47.724
+WA,2012,Motorcyclists,909,3493,26.0235
+WA,2012,Cyclists,587,3493,16.805
+WA,2012,Pedestrians,242,3493,6.9281
+WA,2013,Vehicle occupants,1541,3475,44.3453
+WA,2013,Motorcyclists,958,3475,27.5683
+WA,2013,Cyclists,675,3475,19.4245
+WA,2013,Pedestrians,245,3475,7.0504
+WA,2014,Vehicle occupants,1365,3154,43.2784
+WA,2014,Motorcyclists,865,3154,27.4255
+WA,2014,Cyclists,657,3154,20.8307
+WA,2014,Pedestrians,198,3154,6.2777
+WA,2015,Vehicle occupants,1426,3183,44.8005
+WA,2015,Motorcyclists,842,3183,26.453
+WA,2015,Cyclists,621,3183,19.5099
+WA,2015,Pedestrians,204,3183,6.409
+WA,2016,Vehicle occupants,1343,3031,44.3088
+WA,2016,Motorcyclists,802,3031,26.4599
+WA,2016,Cyclists,652,3031,21.5111
+WA,2016,Pedestrians,166,3031,5.4767
+WA,2017,Vehicle occupants,1346,3195,42.1283
+WA,2017,Motorcyclists,931,3195,29.1393
+WA,2017,Cyclists,637,3195,19.9374
+WA,2017,Pedestrians,194,3195,6.072
+WA,2018,Vehicle occupants,1572,3274,48.0147
+WA,2018,Motorcyclists,788,3274,24.0684
+WA,2018,Cyclists,665,3274,20.3115
+WA,2018,Pedestrians,189,3274,5.7728
+WA,2019,Vehicle occupants,1624,3534,45.9536
+WA,2019,Motorcyclists,886,3534,25.0707
+WA,2019,Cyclists,735,3534,20.798
+WA,2019,Pedestrians,227,3534,6.4233
+WA,2020,Vehicle occupants,1596,3636,43.8944
+WA,2020,Motorcyclists,949,3636,26.1001
+WA,2020,Cyclists,834,3636,22.9373
+WA,2020,Pedestrians,183,3636,5.033
+WA,2021,Vehicle occupants,1691,3568,47.3935
+WA,2021,Motorcyclists,882,3568,24.7197
+WA,2021,Cyclists,704,3568,19.7309
+WA,2021,Pedestrians,220,3568,6.1659
+Tas,2011,Vehicle occupants,225,493,45.6389
+Tas,2011,Motorcyclists,129,493,26.1663
+Tas,2011,Cyclists,73,493,14.8073
+Tas,2011,Pedestrians,45,493,9.1278
+Tas,2012,Vehicle occupants,245,536,45.709
+Tas,2012,Motorcyclists,124,536,23.1343
+Tas,2012,Cyclists,91,536,16.9776
+Tas,2012,Pedestrians,51,536,9.5149
+Tas,2013,Vehicle occupants,265,570,46.4912
+Tas,2013,Motorcyclists,149,570,26.1404
+Tas,2013,Cyclists,94,570,16.4912
+Tas,2013,Pedestrians,43,570,7.5439
+Tas,2014,Vehicle occupants,261,646,40.4025
+Tas,2014,Motorcyclists,204,646,31.5789
+Tas,2014,Cyclists,111,646,17.1827
+Tas,2014,Pedestrians,45,646,6.9659
+Tas,2015,Vehicle occupants,325,677,48.0059
+Tas,2015,Motorcyclists,197,677,29.099
+Tas,2015,Cyclists,93,677,13.7371
+Tas,2015,Pedestrians,35,677,5.1699
+Tas,2016,Vehicle occupants,310,657,47.1842
+Tas,2016,Motorcyclists,171,657,26.0274
+Tas,2016,Cyclists,96,657,14.6119
+Tas,2016,Pedestrians,41,657,6.2405
+Tas,2017,Vehicle occupants,310,659,47.041
+Tas,2017,Motorcyclists,169,659,25.6449
+Tas,2017,Cyclists,107,659,16.2367
+Tas,2017,Pedestrians,34,659,5.1593
+Tas,2018,Vehicle occupants,404,781,51.7286
+Tas,2018,Motorcyclists,171,781,21.895
+Tas,2018,Cyclists,109,781,13.9565
+Tas,2018,Pedestrians,59,781,7.5544
+Tas,2019,Vehicle occupants,344,708,48.5876
+Tas,2019,Motorcyclists,148,708,20.904
+Tas,2019,Cyclists,121,708,17.0904
+Tas,2019,Pedestrians,53,708,7.4859
+Tas,2020,Vehicle occupants,378,778,48.5861
+Tas,2020,Motorcyclists,192,778,24.6787
+Tas,2020,Cyclists,133,778,17.0951
+Tas,2020,Pedestrians,36,778,4.6272
+Tas,2021,Vehicle occupants,399,805,49.5652
+Tas,2021,Motorcyclists,198,805,24.5963
+Tas,2021,Cyclists,118,805,14.6584
+Tas,2021,Pedestrians,46,805,5.7143
+NT,2011,Vehicle occupants,209,456,45.8333
+NT,2011,Motorcyclists,106,456,23.2456
+NT,2011,Cyclists,62,456,13.5965
+NT,2011,Pedestrians,44,456,9.6491
+NT,2012,Vehicle occupants,247,496,49.7984
+NT,2012,Motorcyclists,118,496,23.7903
+NT,2012,Cyclists,45,496,9.0726
+NT,2012,Pedestrians,51,496,10.2823
+NT,2013,Vehicle occupants,296,561,52.7629
+NT,2013,Motorcyclists,121,561,21.5686
+NT,2013,Cyclists,70,561,12.4777
+NT,2013,Pedestrians,42,561,7.4866
+NT,2014,Vehicle occupants,276,575,48.0
+NT,2014,Motorcyclists,150,575,26.087
+NT,2014,Cyclists,65,575,11.3043
+NT,2014,Pedestrians,59,575,10.2609
+NT,2015,Vehicle occupants,354,691,51.2301
+NT,2015,Motorcyclists,169,691,24.4573
+NT,2015,Cyclists,81,691,11.7221
+NT,2015,Pedestrians,71,691,10.275
+NT,2016,Vehicle occupants,374,709,52.7504
+NT,2016,Motorcyclists,151,709,21.2976
+NT,2016,Cyclists,70,709,9.8731
+NT,2016,Pedestrians,59,709,8.3216
+NT,2017,Vehicle occupants,366,703,52.0626
+NT,2017,Motorcyclists,149,703,21.1949
+NT,2017,Cyclists,74,703,10.5263
+NT,2017,Pedestrians,79,703,11.2376
+NT,2018,Vehicle occupants,488,832,58.6538
+NT,2018,Motorcyclists,169,832,20.3125
+NT,2018,Cyclists,71,832,8.5337
+NT,2018,Pedestrians,73,832,8.774
+NT,2019,Vehicle occupants,347,656,52.8963
+NT,2019,Motorcyclists,153,656,23.3232
+NT,2019,Cyclists,84,656,12.8049
+NT,2019,Pedestrians,38,656,5.7927
+NT,2020,Vehicle occupants,385,787,48.9199
+NT,2020,Motorcyclists,195,787,24.7776
+NT,2020,Cyclists,108,787,13.723
+NT,2020,Pedestrians,56,787,7.1156
+NT,2021,Vehicle occupants,362,710,50.9859
+NT,2021,Motorcyclists,157,710,22.1127
+NT,2021,Cyclists,92,710,12.9577
+NT,2021,Pedestrians,58,710,8.169
+ACT,2011,Vehicle occupants,198,537,36.8715
+ACT,2011,Motorcyclists,144,537,26.8156
+ACT,2011,Cyclists,149,537,27.7467
+ACT,2011,Pedestrians,30,537,5.5866
+ACT,2012,Vehicle occupants,237,601,39.4343
+ACT,2012,Motorcyclists,144,601,23.9601
+ACT,2012,Cyclists,173,601,28.7854
+ACT,2012,Pedestrians,27,601,4.4925
+ACT,2013,Vehicle occupants,212,573,36.9983
+ACT,2013,Motorcyclists,137,573,23.9092
+ACT,2013,Cyclists,174,573,30.3665
+ACT,2013,Pedestrians,33,573,5.7592
+ACT,2014,Vehicle occupants,232,542,42.8044
+ACT,2014,Motorcyclists,102,542,18.8192
+ACT,2014,Cyclists,179,542,33.0258
+ACT,2014,Pedestrians,20,542,3.69
+ACT,2015,Vehicle occupants,275,700,39.2857
+ACT,2015,Motorcyclists,145,700,20.7143
+ACT,2015,Cyclists,222,700,31.7143
+ACT,2015,Pedestrians,27,700,3.8571
+ACT,2016,Vehicle occupants,250,654,38.2263
+ACT,2016,Motorcyclists,147,654,22.4771
+ACT,2016,Cyclists,215,654,32.8746
+ACT,2016,Pedestrians,28,654,4.2813
+ACT,2017,Vehicle occupants,250,632,39.557
+ACT,2017,Motorcyclists,119,632,18.8291
+ACT,2017,Cyclists,211,632,33.3861
+ACT,2017,Pedestrians,34,632,5.3797
+ACT,2018,Vehicle occupants,287,712,40.309
+ACT,2018,Motorcyclists,161,712,22.6124
+ACT,2018,Cyclists,217,712,30.4775
+ACT,2018,Pedestrians,24,712,3.3708
+ACT,2019,Vehicle occupants,279,665,41.9549
+ACT,2019,Motorcyclists,136,665,20.4511
+ACT,2019,Cyclists,218,665,32.782
+ACT,2019,Pedestrians,22,665,3.3083
+ACT,2020,Vehicle occupants,230,629,36.566
+ACT,2020,Motorcyclists,142,629,22.5755
+ACT,2020,Cyclists,223,629,35.4531
+ACT,2020,Pedestrians,14,629,2.2258
+ACT,2021,Vehicle occupants,234,740,31.6216
+ACT,2021,Motorcyclists,144,740,19.4595
+ACT,2021,Cyclists,333,740,45.0
+ACT,2021,Pedestrians,22,740,2.973

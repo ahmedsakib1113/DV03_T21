@@ -6,8 +6,8 @@
   <meta name="description" content="An interactive D3 data story about hospitalised road crash injuries in Australia, 2011–2021, using BITRE data.">
   <title>RoadInsight | Hospitalised Road Crash Injuries in Australia</title>
   <link rel="stylesheet" href="css/style.css">
-  <script src="assets/vendor/d3.v7.min.js" defer></script>
   <link rel="stylesheet" href="css/weelinton-charts.css">
+  <script src="assets/vendor/d3.v7.min.js" defer></script>
   <script src="js/main.js" type="module"></script>
   <script src="Weelinton_Q1.js" defer></script>
   <script src="Weelinton_Q5.js" defer></script>
@@ -23,6 +23,7 @@
         <span class="visually-hidden">Open menu</span>
       </button>
       <ul class="nav-list" id="nav-menu">
+        <li><a class="nav-link" href="#intro">Home</a></li>
         <li><a class="nav-link" href="#q1">National trend</a></li>
         <li><a class="nav-link" href="#q5">Road users</a></li>
         <li><a class="nav-link" href="#e3">Hospital burden</a></li>
@@ -35,17 +36,23 @@
 
   <main>
     <section class="hero" id="intro" aria-labelledby="intro-title">
-      <div class="wrap">
-        <p class="eyebrow">Australia · 2011–2021 · BITRE hospitalised injury data</p>
-        <h1 id="intro-title">Who ends up in hospital after a road crash?</h1>
-        <p class="hero-lead">Road deaths make the news, but thousands more Australians are admitted to hospital each year. Five charts follow how many, who, and how long they stay.</p>
-        <dl class="hero-stats">
-          <div><dt>Hospitalisations in 2021</dt><dd id="stat-2021">39,505</dd></div>
-          <div><dt>Change since 2011</dt><dd id="stat-change">+16.1%</dd></div>
-          <div><dt>Years covered</dt><dd>11</dd></div>
-        </dl>
-        <a class="button" href="#q1">Start the story <span aria-hidden="true">↓</span></a>
-        <p class="hero-note">All figures are hospital admission counts, not rates. They are not adjusted for population or how much people travel.</p>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Australia · 2011–2021 · BITRE hospitalised injury data</p>
+          <h1 id="intro-title">Who ends up in hospital after a road crash?</h1>
+          <p class="hero-lead">Road deaths make the news, but thousands more Australians are admitted to hospital each year. Five charts follow how many, who, and how long they stay.</p>
+          <dl class="hero-stats">
+            <div><dt>Hospitalisations in 2021</dt><dd id="stat-2021">39,505</dd></div>
+            <div><dt>Change since 2011</dt><dd id="stat-change">+16.1%</dd></div>
+            <div><dt>Years covered</dt><dd>11</dd></div>
+          </dl>
+          <a class="button" href="#q1">Start the story <span aria-hidden="true">↓</span></a>
+          <p class="hero-note">All figures are hospital admission counts, not rates. They are not adjusted for population or how much people travel.</p>
+        </div>
+        <figure class="hero-map">
+          <div class="chart" id="hero-map"></div>
+          <figcaption>Hospitalised road crash injuries by state and territory, 2021. Darker states had more admissions. These are counts, so larger states are darker partly because more people live there.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -57,9 +64,9 @@
         </header>
         <!-- Chart and commentary by Weelinton (Weelinton_Q1.js). -->
         <p class="weelinton-subtitle">Hospitalised road traffic injuries in Australia, 2011–2021</p>
+        <div class="q1-year-filter" id="q1-year-filter" role="group" aria-label="Highlight a year"></div>
         <div class="q1-layout">
           <div class="q1-visualization">
-            <div class="q1-year-filter" id="q1-year-filter" role="group" aria-label="Highlight a year"></div>
             <div class="q1-chart" id="q1-chart" aria-label="National hospitalisation counts chart"></div>
             <p class="q1-chart-note">Bars and line show annual hospitalisations. The dashed line marks the 2011–2021 average.</p>
           </div>
@@ -75,23 +82,20 @@
       <div class="wrap">
         <header class="story-head">
           <p class="eyebrow">02 · Road users</p>
-          <h2 id="q5-title">Which road users were hospitalised in 2021?</h2>
+          <h2 id="q5-title">Which road users were hospitalised between 2011 and 2021?</h2>
         </header>
+        <div class="year-filter" id="road-users-year-filter" role="group" aria-label="Select a year for the road users chart"></div>
         <div class="story-grid">
           <figure class="chart-card">
-            <div class="chart-toolbar">
-              <p class="chart-hint">Select a bar for details.</p>
-              <div class="toggle" id="q5-toggle" role="group" aria-label="Measure"></div>
-            </div>
+            <p class="chart-hint">Select a bar to highlight it. Labels show the count and share of the selected year.</p>
             <div class="chart" id="q5-chart"></div>
-            <figcaption>Hospitalised road crash injuries by road user group, Australia, 2021.</figcaption>
-            <details class="data-table"><summary>View data table</summary><div id="q5-table"></div></details>
+            <figcaption>Hospitalised road crash injuries by road user group, Australia. Vehicle occupants include car, heavy transport, van and bus occupants.</figcaption>
           </figure>
-          <aside class="insight" aria-live="polite">
-            <h3>What it shows</h3>
-            <p class="insight-figure" id="q5-figure"></p>
-            <p id="q5-readout"></p>
-            <p class="insight-note">These counts do not account for how far or how often each group travels, so they show the mix of injuries, not the risk per trip.</p>
+          <aside class="commentary" aria-labelledby="road-users-commentary-title">
+            <h3 id="road-users-commentary-title">Commentary</h3>
+            <p>Vehicle occupants recorded the largest number of hospitalisations in 2021 (<strong>19,524</strong>), representing approximately <strong>49.4%</strong> of the national total.</p>
+            <p>Motorcyclists accounted for <strong>8,883</strong> cases (22.5%) and cyclists for <strong>8,163</strong> (20.7%). Pedestrians recorded <strong>2,334</strong> cases (5.9%).</p>
+            <p class="commentary-note">These counts do not account for differences in travel frequency, distance travelled, or population exposure. They therefore describe the composition of hospitalisations, not the risk per trip or kilometre.</p>
           </aside>
         </div>
       </div>
@@ -103,6 +107,7 @@
           <p class="eyebrow">03 · Hospital burden</p>
           <h2 id="e3-title">Do the groups with the most cases also use the most hospital bed days?</h2>
         </header>
+        <div class="year-filter" id="e3-year-filter" role="group" aria-label="Select a year for the hospital burden chart"></div>
         <div class="story-grid">
           <figure class="chart-card">
             <div class="chart-toolbar">
@@ -111,14 +116,22 @@
             </div>
             <div class="legend" id="e3-legend"></div>
             <div class="chart" id="e3-chart"></div>
-            <figcaption>Share of hospitalisations and bed days, Australia, 2016–2021 combined.</figcaption>
-            <details class="data-table"><summary>View data table</summary><div id="e3-table"></div></details>
+            <figcaption>Share of hospitalisations and bed days, Australia. The number on the right is bed-day share ÷ case share: above 1× means longer stays than average.</figcaption>
           </figure>
-          <aside class="insight" aria-live="polite">
-            <h3>What it shows</h3>
-            <p class="insight-figure" id="e3-figure"></p>
-            <p id="e3-readout"></p>
-            <p class="insight-note">Uses 2016–2021 so every year is reported on a comparable basis.</p>
+          <aside class="commentary" aria-labelledby="e3-commentary-title">
+            <h3 id="e3-commentary-title">Commentary</h3>
+            <div data-e3-view="Road users">
+              <p>The groups contributing the most hospitalisations did not always contribute the same share of bed days.</p>
+              <p>Cyclists accounted for <strong>19.02%</strong> of hospitalisations but only <strong>11.13%</strong> of bed days. In contrast, pedestrians accounted for only <strong>6.49%</strong> of hospitalisations but <strong>13.14%</strong> of bed days.</p>
+              <p>Motorcyclists also had a higher bed-day share (25.02%) than hospitalisation share (22.27%).</p>
+              <p>Therefore, groups with the most hospitalisations were not necessarily those generating the greatest hospital burden.</p>
+            </div>
+            <div data-e3-view="Age groups" hidden>
+              <p>From 2016 to 2021, people aged 40–64 accounted for the largest shares of both hospitalisations (<strong>32.82%</strong>) and bed days (<strong>34.17%</strong>).</p>
+              <p>However, older age groups showed a disproportionate bed-day burden. People aged 75 and over represented only <strong>6.23%</strong> of hospitalisations but <strong>13.29%</strong> of bed days, while those aged 65–74 accounted for 7.31% of hospitalisations but 11.18% of bed days.</p>
+              <p>In contrast, people aged 8–16 represented 6.61% of hospitalisations but only 3.53% of bed days. These results suggest that hospitalisations among older adults tend to consume more hospital resources relative to their case numbers.</p>
+              <p class="commentary-note">Bed days indicate healthcare resource use, but they should not be interpreted as a complete measure of injury severity because length of stay may also be affected by treatment needs, comorbidities, discharge arrangements, and other factors.</p>
+            </div>
           </aside>
         </div>
       </div>
@@ -130,22 +143,30 @@
           <p class="eyebrow">04 · States and territories</p>
           <h2 id="e4-title">Did the road-user mix change the same way in every state?</h2>
         </header>
+        <div class="year-filter" id="e4-year-filter" role="group" aria-label="Select a year for the states chart"></div>
         <div class="story-grid">
           <figure class="chart-card">
-            <div class="chart-toolbar">
-              <p class="chart-hint">Select a cell to see the start and end shares.</p>
-              <div class="toggle" id="e4-toggle" role="group" aria-label="Measure"></div>
-            </div>
+            <p class="chart-hint">Select a state, a road user or a cell: the trend below follows your selection. 2011–2021 shows the change in each share; a single year shows that year's shares.</p>
             <div class="legend legend-scale" id="e4-legend"></div>
             <div class="chart" id="e4-chart"></div>
-            <figcaption>Share of each jurisdiction's hospitalisations by road user group. Periods end in 2021 and start in 2011, except Victoria (2012) and NSW (2017).</figcaption>
-            <details class="data-table"><summary>View data table</summary><div id="e4-table"></div></details>
+            <div class="e4-link">
+              <p class="e4-link-title" id="e4-link-title" aria-live="polite"></p>
+              <div class="chart e4-trend" id="e4-trend"></div>
+              <div class="legend e4-trend-legend">
+                <span><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#103544" stroke-width="3.5"></line></svg>Selected state</span>
+                <span><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#546a72" stroke-width="2" stroke-dasharray="6 4"></line></svg>Australia</span>
+                <span><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#c3d2d5" stroke-width="1.5"></line></svg>Other states (select a line)</span>
+              </div>
+            </div>
+            <figcaption>Share of each jurisdiction's hospitalisations by road user group. Change periods end in 2021 and start in 2011, except Victoria (2012) and NSW (2017).</figcaption>
           </figure>
-          <aside class="insight" aria-live="polite">
-            <h3>What it shows</h3>
-            <p class="insight-figure" id="e4-figure"></p>
-            <p id="e4-readout"></p>
-            <p class="insight-note">Some small values are suppressed (n.p.) in the source, so a few vehicle-occupant shares in smaller jurisdictions may be slightly low.</p>
+          <aside class="commentary" aria-labelledby="e4-commentary-title">
+            <h3 id="e4-commentary-title">Commentary</h3>
+            <p>Road-user composition did not move in the same direction across Australian jurisdictions.</p>
+            <p><strong>Cyclist shares</strong> increased in New South Wales (+6.42 percentage points), Victoria (+5.32), South Australia (+5.86), Western Australia (+4.33), and especially the Australian Capital Territory (+17.25), but changed little or declined in Queensland, Tasmania, and the Northern Territory.</p>
+            <p><strong>Vehicle-occupant shares</strong> declined in several jurisdictions, including New South Wales (−7.87), but increased in Queensland (+7.54), Tasmania (+5.54), and the Northern Territory (+5.59).</p>
+            <p><strong>Pedestrian shares</strong> declined across every jurisdiction, while motorcyclist changes were mixed.</p>
+            <p class="commentary-note">The comparison windows differ because of data comparability: New South Wales begins in 2017, Victoria in 2012, and other jurisdictions in 2011, with all ending in 2021. Suppressed n.p. cells were retained as missing rather than zero; therefore, some aggregated vehicle-occupant shares in smaller jurisdictions may be slight underestimates.</p>
           </aside>
         </div>
       </div>
@@ -161,19 +182,22 @@
         <p class="weelinton-subtitle">Compare hospitalisation composition by population group</p>
         <div class="q5-year-filter" id="q5-year-filter" role="group" aria-label="Select year for the First Nations charts"></div>
         <div class="q5-layout">
-          <div class="q5-charts">
-            <article class="q5-panel">
-              <h3>Road-user composition</h3>
-              <p class="q5-panel-subtitle">Share of hospitalisations by population (%)</p>
-              <div class="q5-chart" id="q5-road-chart" aria-label="100 percent stacked bars comparing road-user composition"></div>
-              <div class="q5-legend" id="q5-road-legend" aria-label="Road-user categories"></div>
-            </article>
-            <article class="q5-panel">
-              <h3>Remoteness pattern</h3>
-              <p class="q5-panel-subtitle">Share of hospitalisations by remoteness (%)</p>
-              <div class="q5-chart" id="q5-remoteness-chart" aria-label="Slopegraph comparing remoteness shares"></div>
-              <div class="q5-legend" id="q5-remoteness-legend" aria-label="Remoteness categories"></div>
-            </article>
+          <div class="fn-main">
+            <p class="chart-hint fn-hint" id="fn-link-title" aria-live="polite">Hover over or select a bar segment or a point: that population is highlighted in both charts.</p>
+            <div class="q5-charts">
+              <article class="q5-panel">
+                <h3>Road-user composition</h3>
+                <p class="q5-panel-subtitle">Share of hospitalisations by population (%)</p>
+                <div class="q5-chart" id="q5-road-chart" aria-label="100 percent stacked bars comparing road-user composition"></div>
+                <div class="q5-legend" id="q5-road-legend" aria-label="Road-user categories"></div>
+              </article>
+              <article class="q5-panel">
+                <h3>Remoteness pattern</h3>
+                <p class="q5-panel-subtitle">Share of hospitalisations by remoteness (%)</p>
+                <div class="q5-chart" id="q5-remoteness-chart" aria-label="Slopegraph comparing remoteness shares"></div>
+                <div class="q5-legend" id="q5-remoteness-legend" aria-label="Remoteness categories"></div>
+              </article>
+            </div>
           </div>
           <aside class="q5-commentary q1-commentary" aria-labelledby="q5-commentary-title">
             <h3 id="q5-commentary-title">Commentary</h3>
@@ -190,6 +214,7 @@
           <p class="eyebrow">Conclusion</p>
           <h2 id="conclusion-title">More admissions, a changing mix of road users, and the longest stays among the most vulnerable</h2>
         </header>
+        <p class="conclusion-lead">Between 2011 and 2021, hospitalised road crash injuries in Australia grew faster than the headlines about road deaths suggest. Growth was not shared evenly: cyclists became a larger part of the picture in most states, older people and pedestrians stayed in hospital far longer than their case numbers imply, and First Nations patients were concentrated in regional and remote areas. Road safety measures that only count crashes miss part of this burden.</p>
         <ol class="findings">
           <li>
             <a class="finding-link" href="#q1">National trend</a>
@@ -218,24 +243,55 @@
         </div>
       </div>
     </section>
+
+    <section class="sources" id="sources" aria-labelledby="sources-title">
+      <div class="wrap">
+        <div class="sources-card">
+          <p class="sources-card-head">RoadInsight</p>
+          <div class="sources-card-body">
+            <h2 id="sources-title">Data &amp; sources</h2>
+            <ul class="sources-list">
+              <li><a href="https://www.bitre.gov.au/publications/ongoing/hospitalised-injury" target="_blank" rel="noopener">Source: BITRE</a></li>
+              <li><span>Data coverage: 2011–2021</span></li>
+              <li>
+                <details>
+                  <summary>Methodology &amp; limitations</summary>
+                  <ul>
+                    <li>Data is the BITRE Hospitalised Injury release (September 2023), drawn from the AIHW National Hospital Morbidity Database. Only injuries with cause "Traffic" are included.</li>
+                    <li>The team cleaned and summarised the workbooks in KNIME. The per-year chart files are built from the same workbooks by <code>scripts/build_chart_data.py</code>, using the same rules.</li>
+                    <li>Vehicle occupants combine car, heavy transport, pick-up/van and bus occupants.</li>
+                    <li>All values are admission counts or shares of counts, not rates. They are not adjusted for population or travel.</li>
+                    <li>Victoria (2012) and New South Wales (mid-2017) changed hospital admission criteria, so part of the rise may reflect reporting rather than more crashes.</li>
+                    <li>Suppressed small values (n.p.) are kept as missing, never treated as zero.</li>
+                    <li>Bed days show hospital resource use, not a complete measure of injury severity.</li>
+                  </ul>
+                </details>
+              </li>
+              <li>
+                <details>
+                  <summary>Download data</summary>
+                  <ul>
+                    <li><a href="data/Q1_national_annual_hospitalisations_2011_2021.csv" download>National hospitalisations by year (CSV)</a></li>
+                    <li><a href="data/road_user_hospitalisations_2011_2021.csv" download>Hospitalisations by road user group and year (CSV)</a></li>
+                    <li><a href="data/hospitalisations_bed_days_2011_2021.csv" download>Hospitalisations and bed days by road user and age group (CSV)</a></li>
+                    <li><a href="data/state_road_user_shares_2011_2021.csv" download>Road user shares by state and year (CSV)</a></li>
+                    <li><a href="data/state_hospitalisations_2011_2021.csv" download>Hospitalisations by state and year (CSV)</a></li>
+                  </ul>
+                </details>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="site-footer" id="sources">
-    <div class="wrap footer-grid">
-      <div>
-        <h2>Data</h2>
-        <p><a href="https://www.bitre.gov.au/publications/ongoing/hospitalised-injury" target="_blank" rel="noopener">BITRE Hospitalised Injury Data</a> (September 2023 release), processed in KNIME by the team.</p>
-      </div>
-      <div>
-        <h2>Built with</h2>
-        <p>D3.js v7 (ISC licence). Page layout adapted from the team's navigation template.</p>
-      </div>
-      <div>
-        <h2>Generative AI</h2>
-        <p>Parts of this website's code were written with help from generative AI and reviewed by the team. See the GenAI declaration in our Design Book.</p>
-      </div>
+  <footer class="site-footer">
+    <div class="wrap">
+      <h2>Generative AI acknowledgement</h2>
+      <p>Parts of this website's code were written with help from generative AI and reviewed by the team. See the GenAI declaration in our Design Book.</p>
+      <p class="footer-meta">COS30045 Data Visualisation · Team DV03_T21 · 2026</p>
     </div>
-    <p class="wrap footer-meta">COS30045 Data Visualisation · Team DV03_T21 · 2026</p>
   </footer>
 
   <div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>

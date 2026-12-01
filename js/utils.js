@@ -1,8 +1,12 @@
 // Shared helpers used by every chart module: data loading, number formats,
-// the toggle buttons, the tooltip, keyboard-accessible marks, resizing and data tables.
+// the toggle and year buttons, the tooltip, keyboard-accessible marks, resizing and colours.
+//
+// D3 (v7, assets/vendor/d3.v7.min.js) is used here for number formatting (d3.format), CSV loading (d3.csv),
+// the year range (d3.range) and data joins that build buttons and SVGs (d3.select / selectAll / data / join).
 
 const d3 = window.d3;
 
+// D3: d3.format turns numbers into display text (thousands separators, one decimal place).
 export const format = {
   count: d3.format(","),
   pct: (value) => `${d3.format(".1f")(value)}%`,
@@ -13,6 +17,7 @@ export const format = {
 
 // Load a KNIME CSV export and convert each row with rowFn.
 export async function loadCsv(path, rowFn) {
+  // D3: d3.csv fetches and parses a CSV file; rowFn converts each row's text into numbers.
   const rows = await d3.csv(path, rowFn);
   if (!rows.length) throw new Error(`No rows found in ${path}`);
   return rows;
@@ -21,6 +26,7 @@ export async function loadCsv(path, rowFn) {
 // Replace a chart with a readable message if its data cannot be loaded.
 export function showError(container, error) {
   console.error(error);
+  // D3: d3.select picks the chart container so the error message replaces its contents.
   d3.select(container).html("")
     .append("p")
     .attr("class", "chart-message")
@@ -29,8 +35,10 @@ export function showError(container, error) {
 
 // Build a group of toggle buttons. options = [{ value, label }].
 export function makeToggle(container, options, initialValue, onChange) {
+  // D3: data join: selectAll + data + join creates one <button> per option and keeps them in sync.
   const buttons = d3.select(container)
     .selectAll("button")
+    // D3: data join: one <button> per option (selectAll + data + join creates, updates or removes buttons).
     .data(options)
     .join("button")
     .attr("type", "button")
@@ -46,7 +54,7 @@ export function makeToggle(container, options, initialValue, onChange) {
 // One tooltip element is shared by all charts.
 const tooltipEl = document.getElementById("tooltip");
 
-export const tooltip = {
+const tooltip = {
   show(html, event) {
     tooltipEl.innerHTML = html;
     tooltipEl.hidden = false;
@@ -80,6 +88,7 @@ export function interactiveMarks(selection, { labelFn, tipFn, onSelect }) {
     .attr("tabindex", 0)
     .attr("role", "button")
     .attr("aria-label", labelFn)
+    // D3: selection.on attaches mouse, focus and keyboard handlers to every mark; d is the mark's bound data.
     .on("mouseenter mousemove focus", (event, d) => tooltip.show(tipFn(d), event))
     .on("mouseleave blur", () => tooltip.hide())
     .on("click", (event, d) => onSelect(d))
@@ -109,6 +118,7 @@ export function responsive(container, draw) {
 
 // Create (or reuse) a responsive SVG inside a container.
 export function svgFor(container, width, height) {
+  // D3: data([null]) + join makes exactly one <svg> per container: created the first time, reused after.
   return d3.select(container)
     .selectAll("svg")
     .data([null])
@@ -117,21 +127,37 @@ export function svgFor(container, width, height) {
     .attr("role", "group");
 }
 
-// Accessible data table for screen-reader users and anyone who prefers exact numbers.
-// columns = [{ label, value: (row) => text }]
-export function renderTable(container, columns, rows) {
-  const table = d3.select(container).html("").append("table");
-  table.append("thead").append("tr")
-    .selectAll("th").data(columns).join("th")
-    .attr("scope", "col").text((c) => c.label);
-  table.append("tbody")
-    .selectAll("tr").data(rows).join("tr")
-    .selectAll("td").data((row) => columns.map((c) => c.value(row))).join("td")
-    .text((v) => v);
+// Year buttons shared by the Road users, Hospital burden and States charts:
+// one "2011–2021" button for the whole period, then one button per year.
+export const PERIOD = "2011-2021";
+// D3: d3.range builds the list of years 2011–2021.
+export const YEARS = d3.range(2011, 2022);
+
+export function makeYearFilter(container, initialValue, onChange) {
+  const options = [{ value: PERIOD, label: "2011–2021" }, ...YEARS.map((year) => ({ value: year, label: String(year) }))];
+  // D3: data join: selectAll + data + join creates one <button> per option and keeps them in sync.
+  const buttons = d3.select(container)
+    .selectAll("button")
+    .data(options)
+    .join("button")
+    .attr("class", "year-button")
+    .attr("type", "button")
+    .text((d) => d.label)
+    .attr("aria-pressed", (d) => String(d.value === initialValue))
+    .on("click", (event, d) => {
+      buttons.attr("aria-pressed", (o) => String(o.value === d.value));
+      onChange(d.value);
+    });
+  return buttons;
 }
 
-// Write text into an element by id (used for the insight panels).
-export function setText(id, text) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = text;
-}
+export const periodLabel = (value) => (value === PERIOD ? "2011–2021" : String(value));
+
+// One colour set for every chart built in this folder.
+export const COLOURS = {
+  primary: "#16796c",   // main marks
+  accent: "#c2621d",    // selected mark / second measure
+  dark: "#103544",
+  light: "#e6f2ef",
+  neutral: "#f4f7f6"
+};

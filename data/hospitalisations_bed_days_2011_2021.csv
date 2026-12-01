@@ -1,0 +1,133 @@
+View,Group,Year,Hospitalisations,Bed days
+Road users,Vehicle occupants,2011,17713,78962
+Road users,Motorcyclists,2011,7565,37740
+Road users,Cyclists,2011,5391,15294
+Road users,Pedestrians,2011,2754,21233
+Road users,Other or unknown,2011,610,2730
+Road users,Vehicle occupants,2012,17440,77441
+Road users,Motorcyclists,2012,7728,37675
+Road users,Cyclists,2012,5621,15749
+Road users,Pedestrians,2012,2672,19336
+Road users,Other or unknown,2012,563,2580
+Road users,Vehicle occupants,2013,17528,70729
+Road users,Motorcyclists,2013,8018,37724
+Road users,Cyclists,2013,6262,17344
+Road users,Pedestrians,2013,2657,18513
+Road users,Other or unknown,2013,536,2485
+Road users,Vehicle occupants,2014,17483,70216
+Road users,Motorcyclists,2014,8334,36490
+Road users,Cyclists,2014,6636,17507
+Road users,Pedestrians,2014,2554,18077
+Road users,Other or unknown,2014,508,1870
+Road users,Vehicle occupants,2015,18938,93686
+Road users,Motorcyclists,2015,8298,45145
+Road users,Cyclists,2015,6716,19062
+Road users,Pedestrians,2015,2627,22644
+Road users,Other or unknown,2015,503,2552
+Road users,Vehicle occupants,2016,20170,110211
+Road users,Motorcyclists,2016,8526,53443
+Road users,Cyclists,2016,6904,20732
+Road users,Pedestrians,2016,2743,30773
+Road users,Other or unknown,2016,620,3998
+Road users,Vehicle occupants,2017,20210,102181
+Road users,Motorcyclists,2017,8739,52923
+Road users,Cyclists,2017,7076,21615
+Road users,Pedestrians,2017,2714,31780
+Road users,Other or unknown,2017,600,4121
+Road users,Vehicle occupants,2018,20744,105415
+Road users,Motorcyclists,2018,8623,51307
+Road users,Cyclists,2018,6959,20834
+Road users,Pedestrians,2018,2661,26722
+Road users,Other or unknown,2018,603,4436
+Road users,Vehicle occupants,2019,20307,98426
+Road users,Motorcyclists,2019,8924,53986
+Road users,Cyclists,2019,7302,22900
+Road users,Pedestrians,2019,2713,28697
+Road users,Other or unknown,2019,620,4880
+Road users,Vehicle occupants,2020,18265,89996
+Road users,Motorcyclists,2020,8684,47748
+Road users,Cyclists,2020,8332,24699
+Road users,Pedestrians,2020,2103,21672
+Road users,Other or unknown,2020,582,3678
+Road users,Vehicle occupants,2021,19524,95235
+Road users,Motorcyclists,2021,8883,49921
+Road users,Cyclists,2021,8163,26765
+Road users,Pedestrians,2021,2334,22733
+Road users,Other or unknown,2021,601,4280
+Age groups,0-7,2011,719,2315
+Age groups,8-16,2011,2520,8753
+Age groups,17-25,2011,8094,31141
+Age groups,26-39,2011,8166,33814
+Age groups,40-64,2011,10660,50962
+Age groups,65-74,2011,1968,12724
+Age groups,75+,2011,1906,16250
+Age groups,0-7,2012,750,2845
+Age groups,8-16,2012,2327,7780
+Age groups,17-25,2012,8035,29977
+Age groups,26-39,2012,8251,33119
+Age groups,40-64,2012,10662,50333
+Age groups,65-74,2012,1941,12226
+Age groups,75+,2012,2058,16501
+Age groups,0-7,2013,732,1944
+Age groups,8-16,2013,2383,7104
+Age groups,17-25,2013,7852,27799
+Age groups,26-39,2013,8472,30555
+Age groups,40-64,2013,11345,50251
+Age groups,65-74,2013,2157,13292
+Age groups,75+,2013,2060,15850
+Age groups,0-7,2014,729,2508
+Age groups,8-16,2014,2231,5984
+Age groups,17-25,2014,7728,25147
+Age groups,26-39,2014,8668,30406
+Age groups,40-64,2014,11666,50308
+Age groups,65-74,2014,2345,13231
+Age groups,75+,2014,2147,16572
+Age groups,0-7,2015,750,2557
+Age groups,8-16,2015,2439,7127
+Age groups,17-25,2015,7882,30521
+Age groups,26-39,2015,8977,38182
+Age groups,40-64,2015,12199,63225
+Age groups,65-74,2015,2465,17844
+Age groups,75+,2015,2370,23633
+Age groups,0-7,2016,736,2303
+Age groups,8-16,2016,2476,6538
+Age groups,17-25,2016,8474,37042
+Age groups,26-39,2016,9451,45230
+Age groups,40-64,2016,12749,76379
+Age groups,65-74,2016,2677,22725
+Age groups,75+,2016,2400,28940
+Age groups,0-7,2017,740,1902
+Age groups,8-16,2017,2498,7438
+Age groups,17-25,2017,8468,34950
+Age groups,26-39,2017,9508,44227
+Age groups,40-64,2017,12937,72626
+Age groups,65-74,2017,2777,22865
+Age groups,75+,2017,2411,28612
+Age groups,0-7,2018,724,2531
+Age groups,8-16,2018,2422,6656
+Age groups,17-25,2018,8309,35221
+Age groups,26-39,2018,9736,41280
+Age groups,40-64,2018,12973,70850
+Age groups,65-74,2018,2876,23848
+Age groups,75+,2018,2550,28328
+Age groups,0-7,2019,704,2545
+Age groups,8-16,2019,2495,6840
+Age groups,17-25,2019,8102,36501
+Age groups,26-39,2019,9641,39110
+Age groups,40-64,2019,13170,71633
+Age groups,65-74,2019,3068,23498
+Age groups,75+,2019,2686,28762
+Age groups,0-7,2020,714,2141
+Age groups,8-16,2020,2799,7616
+Age groups,17-25,2020,7971,30901
+Age groups,26-39,2020,9202,37092
+Age groups,40-64,2020,12342,63869
+Age groups,65-74,2020,2779,22120
+Age groups,75+,2020,2159,24054
+Age groups,0-7,2021,707,2000
+Age groups,8-16,2021,2863,8563
+Age groups,17-25,2021,8010,33174
+Age groups,26-39,2021,9423,39488
+Age groups,40-64,2021,13026,67014
+Age groups,65-74,2021,3018,23092
+Age groups,75+,2021,2458,25603

@@ -1,72 +1,65 @@
-// Q5 — Road user group composition, 2021.
-// Horizontal bars (sorted, common zero baseline) that switch between counts and
-// each group's share of all 2021 hospitalisations.
+// Q5 — Road user groups, 2011–2021.
+// Sorted horizontal bars of hospitalisations by road user group for the chosen year
+// (or all of 2011–2021 combined). Each label shows the count and the share of that period.
+//
+// D3 draws this chart: d3.rollups/d3.sum aggregate the CSV, scaleLinear/scaleBand position the bars,
+// axisBottom draws the axis and grid, and data joins (selectAll + data + join) create the bars and labels.
 
-import { loadCsv, showError, makeToggle, interactiveMarks, responsive, svgFor, renderTable, setText, format } from "./utils.js";
+import { loadCsv, showError, makeYearFilter, interactiveMarks, responsive, svgFor, format, PERIOD, periodLabel, COLOURS } from "./utils.js";
 
 const d3 = window.d3;
 
-const RANK_WORDS = ["largest", "second-largest", "third-largest", "fourth-largest", "fifth-largest"];
-
 export async function initQ5() {
   const container = document.getElementById("q5-chart");
-  let data;
+  let rows;
   try {
-    data = await loadCsv("data/Q5_road_user_group_hospitalisations_2021.csv", (d) => ({
+    rows = await loadCsv("data/road_user_hospitalisations_2011_2021.csv", (d) => ({
+      year: +d.Year,
       group: d["Road user group"],
-      count: +d["Sum(Hospitalisations)"]
+      count: +d.Hospitalisations
     }));
   } catch (error) {
     showError(container, error);
     return;
   }
 
-  // Share is derived from the KNIME counts so both views use one source.
-  const total = d3.sum(data, (d) => d.count);
-  data.forEach((d) => { d.share = (d.count / total) * 100; });
-  // Largest first, with "Other or unknown" kept at the bottom.
-  data.sort((a, b) => (a.group === "Other or unknown") - (b.group === "Other or unknown") || b.count - a.count);
+  // Yibo's commentary describes 2021, so the chart opens on 2021.
+  const state = { year: 2021, highlighted: null };
 
-  const state = { measure: "count", selected: data[0].group };
-  const valueOf = (d) => (state.measure === "count" ? d.count : d.share);
-  const labelOf = (d) => (state.measure === "count" ? format.count(d.count) : format.pct(d.share));
-
-  renderTable(document.getElementById("q5-table"), [
-    { label: "Road user group", value: (d) => d.group },
-    { label: "Hospitalisations", value: (d) => format.count(d.count) },
-    { label: "Share of 2021 total", value: (d) => format.pct(d.share) }
-  ], data);
-
-  function updateReadout() {
-    const d = data.find((r) => r.group === state.selected);
-    const rank = data.indexOf(d) + 1;
-    setText("q5-figure", format.pct(d.share));
-    setText("q5-readout",
-      `of 2021 hospitalisations were ${d.group.toLowerCase()} (${format.count(d.count)} of ${format.count(total)}). ` +
-      (d.group === "Other or unknown" ? "This group covers other transport users and unrecorded road user types." : `This is the ${RANK_WORDS[rank - 1]} group.`));
+  // Counts for the selected period, largest first, with "Other or unknown" kept last.
+  function currentData() {
+    const subset = state.year === PERIOD ? rows : rows.filter((d) => d.year === state.year);
+    // D3: d3.rollups groups rows by road user and d3.sum adds up each group's hospitalisations.
+    const data = d3.rollups(subset, (v) => d3.sum(v, (d) => d.count), (d) => d.group)
+      .map(([group, count]) => ({ group, count }));
+    const total = d3.sum(data, (d) => d.count);
+    data.forEach((d) => { d.share = (d.count / total) * 100; });
+    return data.sort((a, b) => (a.group === "Other or unknown") - (b.group === "Other or unknown") || b.count - a.count);
   }
 
   const redraw = responsive(container, (width) => {
+    const data = currentData();
     const rowHeight = 46;
-    const margin = { top: 8, right: 70, bottom: 30, left: width < 520 ? 118 : 140 };
+    const margin = { top: 8, right: width < 520 ? 96 : 120, bottom: 30, left: width < 520 ? 118 : 140 };
     const height = margin.top + margin.bottom + rowHeight * data.length;
     const svg = svgFor(container, width, height)
-      .attr("aria-label", `Bar chart of 2021 hospitalisations by road user group, showing ${state.measure === "count" ? "counts" : "shares"}`);
+      .attr("aria-label", `Bar chart of hospitalisations by road user group, ${periodLabel(state.year)}`);
 
-    const x = d3.scaleLinear().domain([0, d3.max(data, valueOf)]).nice().range([margin.left, width - margin.right]);
+    // D3: scales map values to pixels: linear for the counts (x), band for one row per road user (y).
+    const x = d3.scaleLinear().domain([0, d3.max(data, (d) => d.count)]).nice().range([margin.left, width - margin.right]);
     const y = d3.scaleBand().domain(data.map((d) => d.group)).range([margin.top, height - margin.bottom]).padding(0.28);
 
     svg.selectAll("*").remove();
 
+    // D3: axisBottom with long ticks draws the vertical grid lines; the second axis draws the labels.
     svg.append("g").attr("class", "grid")
       .attr("transform", `translate(0,${height - margin.bottom})`)
       .call(d3.axisBottom(x).ticks(width < 520 ? 3 : 5).tickSize(-(height - margin.top - margin.bottom)).tickFormat(""));
-
     svg.append("g").attr("class", "axis")
       .attr("transform", `translate(0,${height - margin.bottom})`)
-      .call(d3.axisBottom(x).ticks(width < 520 ? 3 : 5)
-        .tickFormat(state.measure === "count" ? d3.format("~s") : (v) => `${v}%`));
+      .call(d3.axisBottom(x).ticks(width < 520 ? 3 : 5).tickFormat(d3.format("~s")));
 
+    // D3: data join: one text element per road user.
     svg.append("g").selectAll("text").data(data).join("text")
       .attr("class", "category-label")
       .attr("x", margin.left - 10)
@@ -75,32 +68,29 @@ export async function initQ5() {
       .attr("text-anchor", "end")
       .text((d) => d.group);
 
+    // D3: data join: one bar per road user, its width set by the x scale.
     const bars = svg.append("g").selectAll("rect").data(data).join("rect")
       .attr("x", x(0))
       .attr("y", (d) => y(d.group))
       .attr("height", y.bandwidth())
-      .attr("width", (d) => x(valueOf(d)) - x(0))
+      .attr("width", (d) => x(d.count) - x(0))
       .attr("rx", 3)
-      .attr("fill", (d) => (d.group === state.selected ? "#103544" : "#56c6af"));
+      .attr("fill", (d) => (d.group === state.highlighted ? COLOURS.accent : COLOURS.primary));
 
     interactiveMarks(bars, {
-      labelFn: (d) => `${d.group}: ${format.count(d.count)} hospitalisations, ${format.pct(d.share)} of the total`,
-      tipFn: (d) => `<strong>${d.group}</strong>${format.count(d.count)} hospitalisations<br>${format.pct(d.share)} of 2021 total`,
-      onSelect: (d) => { state.selected = d.group; redraw(); updateReadout(); }
+      labelFn: (d) => `${d.group}: ${format.count(d.count)} hospitalisations, ${format.pct(d.share)} of ${periodLabel(state.year)}`,
+      tipFn: (d) => `<strong>${d.group}</strong>${format.count(d.count)} hospitalisations<br>${format.pct(d.share)} of ${periodLabel(state.year)} total`,
+      onSelect: (d) => { state.highlighted = state.highlighted === d.group ? null : d.group; redraw(); }
     });
 
+    // D3: data join: one text element per road user.
     svg.append("g").selectAll("text").data(data).join("text")
       .attr("class", "value-label")
-      .attr("x", (d) => x(valueOf(d)) + 6)
+      .attr("x", (d) => x(d.count) + 6)
       .attr("y", (d) => y(d.group) + y.bandwidth() / 2)
       .attr("dy", "0.35em")
-      .text(labelOf);
+      .text((d) => `${format.count(d.count)} · ${format.pct(d.share)}`);
   });
 
-  makeToggle(document.getElementById("q5-toggle"), [
-    { value: "count", label: "Count" },
-    { value: "share", label: "Share %" }
-  ], "count", (value) => { state.measure = value; redraw(); });
-
-  updateReadout();
+  makeYearFilter(document.getElementById("road-users-year-filter"), state.year, (value) => { state.year = value; redraw(); });
 }

@@ -514,6 +514,9 @@
     drawRoadUserComposition();
     drawRemotenessSlope();
     refreshPinnedTooltips();
+    // Cross-linking (added later): tell js/first-nations-link.js the charts were redrawn,
+    // so it can reapply the population highlight shared by both charts.
+    document.dispatchEvent(new CustomEvent("firstnations:change", { detail: { year: selectedYear } }));
   }
 
   // Keep pinned tooltips open only while clicks remain on their associated marks.
