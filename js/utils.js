@@ -133,8 +133,15 @@ export const PERIOD = "2011-2021";
 // D3: d3.range builds the list of years 2011–2021.
 export const YEARS = d3.range(2011, 2022);
 
+// On narrow screens CSS swaps the twelve buttons for one dropdown; both stay in sync.
 export function makeYearFilter(container, initialValue, onChange) {
   const options = [{ value: PERIOD, label: "2011–2021" }, ...YEARS.map((year) => ({ value: year, label: String(year) }))];
+  let select;
+  const choose = (value) => {
+    buttons.attr("aria-pressed", (o) => String(o.value === value));
+    select.property("value", String(value));
+    onChange(value);
+  };
   // D3: data join: selectAll + data + join creates one <button> per option and keeps them in sync.
   const buttons = d3.select(container)
     .selectAll("button")
@@ -144,10 +151,19 @@ export function makeYearFilter(container, initialValue, onChange) {
     .attr("type", "button")
     .text((d) => d.label)
     .attr("aria-pressed", (d) => String(d.value === initialValue))
-    .on("click", (event, d) => {
-      buttons.attr("aria-pressed", (o) => String(o.value === d.value));
-      onChange(d.value);
-    });
+    .on("click", (event, d) => choose(d.value));
+  // D3: data([null]) + join makes exactly one <select>; a second join adds one <option> per year.
+  select = d3.select(container)
+    .selectAll("select")
+    .data([null])
+    .join("select")
+    .attr("class", "year-select")
+    .attr("aria-label", container.getAttribute("aria-label") || "Select a year")
+    .on("change", (event) => choose(event.target.value === PERIOD ? PERIOD : +event.target.value));
+  select.selectAll("option").data(options).join("option")
+    .attr("value", (d) => String(d.value))
+    .text((d) => d.label);
+  select.property("value", String(initialValue));
   return buttons;
 }
 
