@@ -441,13 +441,13 @@ a {
 }
 
 .q1-average-line {
-  stroke: #bd6b2e;
+  stroke: #333333;
   stroke-dasharray: 7 5;
   stroke-width: 2;
 }
 
 .q1-average-label {
-  fill: #9a5525;
+  fill: #333333;
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -480,7 +480,7 @@ a {
 }
 
 .q1-bar.is-highlighted.is-peak {
-  fill: #2365bd;
+  fill: #e87524;
 }
 
 .q1-point {
