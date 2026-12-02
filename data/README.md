@@ -7,7 +7,7 @@ All chart data comes from the **BITRE Hospitalised Injury Data** (September 2023
 | `Q1_national_annual_hospitalisations_2011_2021.csv` | Download link (Data & sources) | KNIME output: traffic injuries summed by calendar year |
 | `road_user_hospitalisations_2011_2021.csv` | 02 Road users | `scripts/build_chart_data.py`, national Table 2 |
 | `hospitalisations_bed_days_2011_2021.csv` | 03 Hospital burden | `scripts/build_chart_data.py`, national raw sheet |
-| `state_road_user_shares_2011_2021.csv` | 04 States | `scripts/build_chart_data.py`, state Table 2 |
+| `state_road_user_shares_2011_2021.csv` | 04 States | `scripts/build_chart_data.py`, state raw sheet (counts) and Table 2 (totals); matches KNIME E4 |
 | `state_hospitalisations_2011_2021.csv` | Homepage map | `scripts/build_chart_data.py`, state Table 1 |
 
 The National trend (01) and First Nations (05) charts are Weelinton's. Their numbers are written inside `Weelinton_Q1.js` and `Weelinton_Q5.js`.

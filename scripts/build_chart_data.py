@@ -5,7 +5,8 @@ Reads the two BITRE workbooks in "Yibo data/Dataset" (read only) and writes CSVs
 It follows the same rules as the team's KNIME workflow:
   - Road user groups: vehicle occupants = car, heavy transport, pick-up/van and bus occupants.
   - Bed days: raw sheet, cause of injury = Traffic, road user other than "Not applicable".
-  - State shares: each group's count / the jurisdiction total. n.p. cells count as missing, never zero.
+  - State shares: each group's count (half-yearly raw sheet) / the jurisdiction total (Table 2).
+    n.p. cells count as missing, never zero. This reproduces the KNIME E4 output exactly.
 
 Run from the project root:  python scripts/build_chart_data.py   (needs openpyxl)
 """
@@ -88,21 +89,25 @@ def state_tables(wb):
         totals += [[code, row[0], value] for code, value in zip(codes, row[1:9])]
     write("state_hospitalisations_2011_2021.csv", ["State", "Year", "Hospitalisations"], totals)
 
-    shares, state, header = [], None, None
+    # Road user counts come from the half-yearly raw sheet, as in the KNIME workflow (E4):
+    # every published half-year value is kept, so a category suppressed (n.p.) in one half
+    # still counts in the other. The jurisdiction total comes from Table 2.
+    counts = defaultdict(int)
+    for row in wb["raw"].iter_rows(min_row=3, values_only=True):
+        year, name, value, state = row[7], row[10], row[11], row[13]
+        if isinstance(year, int) and name and state and isinstance(value, (int, float)):  # n.p. stays missing
+            counts[(str(state).strip(), year, road_group(name))] += value
+
+    shares, state = [], None
     for row in wb["T2"].iter_rows(min_row=2, values_only=True):
         first = row[0]
         if isinstance(first, str) and first.split(" (")[0] in STATE_CODES:
             state = STATE_CODES[first.split(" (")[0]]
-        elif first == "Calendar year":
-            header = row
         elif isinstance(first, int) and state:
             total = row[8]
-            counts = defaultdict(int)
-            for name, value in zip(header[1:8], row[1:8]):
-                if isinstance(value, (int, float)):  # n.p. stays missing
-                    counts[road_group(name)] += value
             for g in ROAD_GROUPS[:4]:
-                shares.append([state, first, g, counts[g], total, round(counts[g] / total * 100, 4)])
+                value = counts[(state, first, g)]
+                shares.append([state, first, g, value, total, round(value / total * 100, 4)])
     write("state_road_user_shares_2011_2021.csv",
           ["State", "Year", "Road user group", "Hospitalisations", "State total", "Share (%)"], shares)
 
