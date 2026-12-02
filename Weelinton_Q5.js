@@ -21,7 +21,6 @@
     { key: "motorcycle", label: "Motorcyclists", color: "#e38b45" },
     { key: "cyclist", label: "Pedal cyclists", color: "#44a276" },
     { key: "pedestrian", label: "Pedestrians", color: "#9d7bb5" },
-    { key: "other", label: "Other", color: "#aab4bf" }
   ];
   const remotenessCategories = [
     { key: "majorCities", label: "Major cities", color: "#000000" },
@@ -29,33 +28,33 @@
     { key: "remote", label: "Remote", color: "#9c21bb" }
   ];
 
-  // Rows follow the published table order; null values are categories marked n.p.
+  // Road rows store year, four included categories, and their total.
   const roadRows = {
     firstNations: [
-      [2011, 617, 187, 121, 180, null, null, null, 1105],
-      [2012, 758, 218, 152, 219, null, null, null, 1347],
-      [2013, 755, 267, 173, 166, null, null, null, 1361],
-      [2014, 759, 254, 177, 196, null, null, null, 1386],
-      [2015, 883, 273, 177, 206, null, null, null, 1539],
-      [2016, 928, 296, 190, 190, null, null, null, 1604],
-      [2017, 938, 319, 201, 209, null, null, null, 1667],
-      [2018, 1113, 333, 199, 209, null, null, null, 1854],
-      [2019, 996, 353, 240, 211, null, null, null, 1800],
-      [2020, 1208, 545, 230, 223, null, null, null, 2206],
-      [2021, 1158, 520, 207, 235, null, null, null, 2120]
+      [2011, 617, 187, 121, 180, 1105],
+      [2012, 758, 218, 152, 219, 1347],
+      [2013, 755, 267, 173, 166, 1361],
+      [2014, 759, 254, 177, 196, 1386],
+      [2015, 883, 273, 177, 206, 1539],
+      [2016, 928, 296, 190, 190, 1604],
+      [2017, 938, 319, 201, 209, 1667],
+      [2018, 1113, 333, 199, 209, 1854],
+      [2019, 996, 353, 240, 211, 1800],
+      [2020, 1208, 545, 230, 223, 2206],
+      [2021, 1158, 520, 207, 235, 2120]
     ],
     nonIndigenous: [
-      [2011, 15597, 7185, 5174, 2522, null, null, null, 31441],
-      [2012, 15250, 7348, 5379, 2390, null, null, null, 31347],
-      [2013, 15439, 7617, 5985, 2409, null, null, null, 32310],
-      [2014, 15363, 7919, 6354, 2316, 449, null, null, 32859],
-      [2015, 16692, 7855, 6435, 2378, 479, null, null, 34539],
-      [2016, 17872, 8111, 6613, 2514, 452, null, null, 36419],
-      [2017, 17901, 8318, 6782, 2465, 500, null, null, 36520],
-      [2018, 18337, 8200, 6676, 2412, 524, null, null, 36942],
-      [2019, 18006, 8463, 6984, 2461, null, 244, null, 36671],
-      [2020, 15843, 8038, 8012, 1857, 476, 275, 160, 35186],
-      [2021, 17098, 8259, 7861, 2072, null, 312, null, 36450]
+      [2011, 15597, 7185, 5174, 2522, 30478],
+      [2012, 15250, 7348, 5379, 2390, 30367],
+      [2013, 15439, 7617, 5985, 2409, 31450],
+      [2014, 15363, 7919, 6354, 2316, 31952],
+      [2015, 16692, 7855, 6435, 2378, 33360],
+      [2016, 17872, 8111, 6613, 2514, 35110],
+      [2017, 17901, 8318, 6782, 2465, 35466],
+      [2018, 18337, 8200, 6676, 2412, 35625],
+      [2019, 18006, 8463, 6984, 2461, 35914],
+      [2020, 15843, 8038, 8012, 1857, 33750],
+      [2021, 17098, 8259, 7861, 2072, 35290]
     ]
   };
   const remotenessRows = {
@@ -224,7 +223,7 @@
   // Aggregate road-user counts for one population and the active year range.
   function getRoadComposition(populationKey) {
     const rows = roadRows[populationKey].filter((item) => selectedYear === aggregateValue || item[0] === selectedYear);
-    const total = d3.sum(rows, (row) => row[8]);
+    const total = d3.sum(rows, (row) => row[5]);
     const car = d3.sum(rows, (row) => row[1] ?? 0);
     const motorcycle = d3.sum(rows, (row) => row[2] ?? 0);
     const cyclist = d3.sum(rows, (row) => row[3] ?? 0);
