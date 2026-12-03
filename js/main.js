@@ -20,7 +20,7 @@ const heroStats = [
   {
     element: document.getElementById("stat-change"),
     target: 16.1,
-    format: (value) => `+${value.toFixed(2)}%`
+    format: (value) => `+${value.toFixed(1)}%`
   },
   {
     element: document.getElementById("stat-years"),

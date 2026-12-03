@@ -367,7 +367,7 @@
   pointer-events: none;
 }
 
-.q5-chart-vertical .q5-bar-category { font-size: 1rem; }
+.q5-chart-vertical .q5-bar-category { font-size: .7rem; fill: #193e72; stroke: none; }
 .q5-chart-vertical .q5-bar-value { font-size: 1rem; }
 
 .q5-chart-leaves {

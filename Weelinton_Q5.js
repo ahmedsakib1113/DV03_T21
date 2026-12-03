@@ -19,10 +19,10 @@
   }
 
   const roadCategories = [
-    { key: "car", label: "Car occupants", color: "#3c78a8" },
-    { key: "motorcycle", label: "Motorcyclists", color: "#e38b45" },
-    { key: "cyclist", label: "Pedal cyclists", color: "#44a276" },
-    { key: "pedestrian", label: "Pedestrians", color: "#9d7bb5" },
+    { key: "car", label: "Car occupants", short: "Car", color: "#3c78a8" },
+    { key: "motorcycle", label: "Motorcyclists", short: "Motorcycle", color: "#e38b45" },
+    { key: "cyclist", label: "Pedal cyclists", short: "Cyclist", color: "#44a276" },
+    { key: "pedestrian", label: "Pedestrians", short: "Pedestrian", color: "#9d7bb5" },
   ];
   const remotenessCategories = [
     { key: "majorCities", label: "Major cities", color: "#004488" },
@@ -105,7 +105,7 @@
       .attr("aria-live", "polite")
       .property("hidden", true)
   ]));
-  let selectedYear = 2021;
+  let selectedYear = aggregateValue;
   let selectedRoadCategory = null;
   let selectedRemotenessCategory = null;
   let pinnedRoadMark = null;
@@ -342,16 +342,10 @@
       .attr("class", "q5-tree-label")
       .attr("text-anchor", (node) => {
         if (!stackedLayout && node.depth === 0) return "start";
-        if (stackedLayout && node.depth === 2) {
-          return node.data.name === "Road User" ? "end" : "start";
-        }
         return "middle";
       })
       .attr("x", (node) => {
         if (!stackedLayout && node.depth === 0) return 8;
-        if (stackedLayout && node.depth === 2) {
-          return node.data.name === "Road User" ? -6 : 6;
-        }
         return 0;
       })
       .attr("y", -10)
@@ -364,7 +358,7 @@
     const verticalLayout = window.matchMedia("(width <= 760px)").matches;
     chart.classList.toggle("q5-chart-vertical", verticalLayout);
     const margin = verticalLayout
-      ? { top: 26, right: 8, bottom: 18, left: 40 }
+      ? { top: 26, right: 8, bottom: 24, left: 40 }
       : { top: 2, right: 48, bottom: 18, left: 8 };
     const plotWidth = width - margin.left - margin.right;
     const plotHeight = height - margin.top - margin.bottom;
@@ -482,10 +476,10 @@
       .attr("class", (segment) => `q5-bar-category${selectedCategory !== null && segment.key !== selectedCategory ? " is-muted" : ""}`)
       .attr("x", (segment) => verticalLayout ? x(segment.key) + x.bandwidth() / 2 : x(0) + 5)
       .attr("y", (segment) => verticalLayout
-        ? height - margin.bottom - 5
+        ? height - margin.bottom + 16
         : y(segment.key) + y.bandwidth() / 2 + 3)
       .attr("text-anchor", verticalLayout ? "middle" : "start")
-      .text((segment) => segment.category.label)
+      .text((segment) => verticalLayout && segment.category.short ? segment.category.short : segment.category.label)
       .attr("fill", function (segment) {
         const labelFits = verticalLayout
           ? y(0) - y(segment.share) >= 12
