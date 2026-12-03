@@ -13,6 +13,7 @@
   --paper: #ffffff;
   --page: #f1f6f7;
   --header-height: 4rem;
+  --visualization-copy-size: .9rem;
   color-scheme: light;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--ink);
@@ -161,15 +162,19 @@ figcaption { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid #e8eee
   background: var(--paper); box-shadow: 0 10px 28px rgb(22 57 67 / 6%);
 }
 .commentary h3 { margin: 0 0 .6rem; color: var(--deep-teal); font-size: 1.15rem; }
-.commentary p { margin: 0 0 .7rem; color: #3f5560; font-size: .9rem; line-height: 1.6; }
+.commentary p { margin: 0 0 .7rem; color: #3f5560; line-height: 1.6; }
+.commentary p,
+.q1-commentary p,
+.q5-commentary p,
+.q5-remoteness-note { font-size: var(--visualization-copy-size); }
 .commentary p:last-child { margin-bottom: 0; }
 .commentary strong { color: var(--deep-teal); }
-.commentary-note { margin-top: .9rem !important; padding-top: .7rem; border-top: 1px solid #e3ebec; color: var(--muted) !important; font-size: .8rem !important; line-height: 1.5 !important; }
+.commentary-note { margin-top: .9rem !important; padding-top: .7rem; border-top: 1px solid #e3ebec; color: var(--muted) !important; line-height: 1.5 !important; }
 
 /* ---------- Chart marks ---------- */
 
 .axis path, .axis line { stroke: #cbd9db; }
-.axis text { fill: #5c7177; font-size: 12px; }
+.axis text { fill: #5c7177; }
 .grid line { stroke: #e6eded; }
 .grid path { display: none; }
 
@@ -179,7 +184,7 @@ figcaption { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid #e8eee
 .is-dimmed { opacity: .35; }
 
 .value-label { fill: #28444b; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.category-label { fill: #36505a; font-size: 12.5px; }
+.category-label { fill: #36505a; }
 .cell-label { font-size: 12px; font-weight: 700; pointer-events: none; font-variant-numeric: tabular-nums; }
 .focus-rule { stroke: #8aa3a8; stroke-width: 1; }
 
@@ -283,6 +288,12 @@ figcaption { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid #e8eee
 .annotation-text { fill: #7a3e12; font-size: 11.5px; font-weight: 600; }
 
 /* Road users and hospital burden: axis titles, readout lines, and charts sized by their SVG */
-.axis-title { fill: #5c7177; font-size: 11.5px; font-weight: 600; }
+.axis-title { fill: #5c7177; font-weight: 600; }
+
+.axis text,
+.axis-title,
+.category-label,
+.q1-axis-title,
+.q5-axis-title { font-size: var(--visualization-copy-size); }
 #q5-chart, #e3-chart { min-height: 0; }
 .e3-readout { margin: .6rem 0 0; }

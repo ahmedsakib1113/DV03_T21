@@ -164,7 +164,6 @@ export async function initE4() {
       .attr("y", narrow ? 12 : margin.top - 12)
       .attr("text-anchor", "middle")
       .attr("font-weight", (d) => (d === state.selGroup ? 800 : 600))
-      .attr("font-size", narrow ? "11px" : null)
       .each(function (d) {
         const lines = narrow ? short[d] : [d];
         d3.select(this).selectAll("tspan").data(lines).join("tspan")
@@ -196,7 +195,7 @@ export async function initE4() {
       .attr("x", narrow ? margin.left - 8 : null)
       .attr("dy", narrow ? "1.15em" : null)
       .attr("dx", narrow ? null : "0.4em")
-      .attr("fill", "#6a7f84").attr("font-size", "11px")
+      .attr("fill", "#6a7f84")
       .text((d) => (isChange() ? `${startYear(d)}–21` : ""));
     interactiveMarks(rowHeads, {
       labelFn: (d) => `Select ${d}`,

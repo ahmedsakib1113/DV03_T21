@@ -187,32 +187,56 @@
       <div class="wrap">
         <header class="story-head">
           <p class="eyebrow">05 · First Nations peoples</p>
-          <h2 id="e5-title">How do First Nations road-user and remoteness patterns compare?</h2>
+          <h2 id="e5-title">How do road injury patterns compare between Indigenous and Non-Indigenous groups?</h2>
         </header>
         <!-- Charts and commentary by Weelinton (Weelinton_Q5.js). -->
-        <p class="weelinton-subtitle">Compare hospitalisation composition by population group</p>
         <div class="q5-year-filter" id="q5-year-filter" role="group" aria-label="Select year for the First Nations charts"></div>
         <div class="q5-layout">
-          <div class="fn-main">
-            <p class="chart-hint fn-hint" id="fn-link-title" aria-live="polite">Hover over or select a bar segment or a point: that population is highlighted in both charts.</p>
-            <div class="q5-charts">
-              <article class="q5-panel">
-                <h3>Road-user composition</h3>
-                <p class="q5-panel-subtitle">Share of hospitalisations by population (%)</p>
-                <div class="q5-chart" id="q5-road-chart" aria-label="100 percent stacked bars comparing road-user composition"></div>
-                <div class="q5-legend" id="q5-road-legend" aria-label="Road-user categories"></div>
+          <div class="q5-main-branches q5-visualization">
+            <div class="q5-dendrogram" id="q5-dendrogram" role="img" aria-label="Dendrogram: Population group branches into Indigenous (First Nations) and Non-Indigenous, each branching into Road User and Remoteness, then into individual categories">
+              <svg aria-hidden="true"></svg>
+            </div>
+            <div class="q5-chart-leaves" id="q5-chart-leaves">
+              <article class="q5-leaf" data-population-key="firstNations">
+                <div class="q5-leaf-heading">
+                  <h3>Road User</h3>
+                  <p class="q5-chart-population">Indigenous (First Nations)</p>
+                </div>
+                <div class="q5-chart q5-road-chart" data-population-key="firstNations" aria-label="Road-user composition for Indigenous (First Nations) people"></div>
               </article>
-              <article class="q5-panel">
-                <h3>Remoteness pattern</h3>
-                <p class="q5-panel-subtitle">Share of hospitalisations by remoteness (%)</p>
-                <div class="q5-chart" id="q5-remoteness-chart" aria-label="Slopegraph comparing remoteness shares"></div>
-                <div class="q5-legend" id="q5-remoteness-legend" aria-label="Remoteness categories"></div>
+              <article class="q5-leaf" data-population-key="firstNations">
+                <div class="q5-leaf-heading">
+                  <h3>Remoteness</h3>
+                  <p class="q5-chart-population">Indigenous (First Nations)</p>
+                </div>
+                <div class="q5-chart q5-remoteness-chart" data-population-key="firstNations" aria-label="Remoteness composition for Indigenous (First Nations) people"></div>
+              </article>
+              <article class="q5-leaf" data-population-key="nonIndigenous">
+                <div class="q5-leaf-heading">
+                  <h3>Road User</h3>
+                  <p class="q5-chart-population">Non-Indigenous</p>
+                </div>
+                <div class="q5-chart q5-road-chart" data-population-key="nonIndigenous" aria-label="Road-user composition for Non-Indigenous people"></div>
+              </article>
+              <article class="q5-leaf" data-population-key="nonIndigenous">
+                <div class="q5-leaf-heading">
+                  <h3>Remoteness</h3>
+                  <p class="q5-chart-population">Non-Indigenous</p>
+                </div>
+                <div class="q5-chart q5-remoteness-chart" data-population-key="nonIndigenous" aria-label="Remoteness composition for Non-Indigenous people"></div>
               </article>
             </div>
           </div>
+          <ul class="q5-remoteness-note" aria-label="Remoteness category definitions">
+            <h3><u>Definitions:</u></h3><p>
+            <li><strong>Remoteness:</strong> Where the injured person lives </li>
+            <li><strong>Major cities:</strong> Large urban centres with easy access to major hospitals and services.</li>
+            <li><strong>Regional:</strong> Country towns and rural areas outside the major capital cities.</li>
+            <li><strong>Remote:</strong> Isolated outback areas with very long travel distances to hospitals and towns.</li>
+          </ul>
           <aside class="q5-commentary q1-commentary" aria-labelledby="q5-commentary-title">
             <h3 id="q5-commentary-title">Commentary</h3>
-            <p>First Nations hospitalisations show a higher share of <strong>car occupants (56%)</strong> and <strong>pedestrians (12%, nearly double the Non-Indigenous share)</strong>, alongside <strong>lower cyclist shares (11% vs. 19%)</strong>. The slopegraph explains why: <strong>65.7%</strong> of First Nations injuries occur in <strong>Regional (39.8%) and Remote (25.9%) areas</strong> rather than Major Cities. Pairing road-user data with remoteness is crucial because <strong>national averages hide how injury risks differ by geography</strong></p>
+            <p>Across 2011-2021, Indigenous (First Nations) poeple have a higher hospitalisation share of <strong>car occupants (56.2% vs. 49.7%)</strong> and <strong>pedestrians (12.5%, nearly double the Non-Indigenous share of 7.0%)</strong>, alongside <strong>lower pedal cyclist (11.5% vs. 19.6%)</strong> and <strong>motorcyclist (19.8% vs. 23.7%)</strong> shares. Looking at the remoteness bars alongside this helps explain why: a large chunk of Indigenous hospitalisations occur in <strong>regional (39.8%)</strong> and <strong>remote (25.9%)</strong> areas—making up <strong>65.7%</strong> combined, compared with <strong>69.2%</strong> of Non-Indigenous cases happening in <strong>Major cities</strong> (and only <strong>2.1%</strong> in Remote areas). Because long-distance driving is more common and footpaths or bike lanes are limited outside major cities, pairing both graphs shows that <strong>national averages hide how injury risks differ by geography</strong>—and shows that the government should pay closer attention to <strong>improving road safety and making emergency medical and hospital care more accessible in regional and remote areas</strong>.</p>
           </aside>
         </div>
       </div>

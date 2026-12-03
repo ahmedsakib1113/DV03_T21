@@ -1,6 +1,4 @@
 /* Styles for Weelinton's Q1 and First Nations (E5) charts.
-   Copied from Weelinton.css. His page-level rules (full-height sections,
-   navigation and fonts) are left out so the charts fit the RoadInsight layout. */
 
 /* Year buttons use the site's deep teal so every section's buttons match. */
 #q1, #e5 { --first-color: #103544; }
@@ -102,7 +100,6 @@
 .q1-commentary p {
   margin-top: .7rem;
   color: #4b5c70;
-  font-size: clamp(.78rem, 1vw, .92rem);
   font-weight: 400;
   line-height: 1.6;
   text-align: left;
@@ -123,13 +120,11 @@
 .q1-chart .axis text {
   fill: #637082;
   font-family: inherit;
-  font-size: 11px;
 }
 
 .q1-axis-title {
   fill: #536173;
   font-family: inherit;
-  font-size: 12px;
 }
 
 .q1-chart .grid line {
@@ -193,7 +188,9 @@
 
 .q1-point.is-muted,
 .q5-stack-segment.is-muted,
+.q5-remoteness-segment.is-muted,
 .q5-segment-label.is-muted,
+.q5-bar-category.is-muted,
 .q5-slope-series.is-muted {
   opacity: .25;
 }
@@ -204,6 +201,8 @@
 
 .q1-bar,
 .q5-stack-segment,
+.q5-remoteness-segment,
+.q5-category-bar,
 .q5-slope-point {
   cursor: pointer;
 }
@@ -275,21 +274,136 @@
 
 .q5-layout {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(14rem, 3fr);
-  align-items: stretch;
-  gap: clamp(.6rem, 1.5vw, 1.2rem);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: .55rem;
   width: min(100%, 88rem);
   min-height: 0;
-  flex: 1;
+  flex: none;
 }
 
-.q5-charts {
+.q5-main-branches {
   display: grid;
   min-width: 0;
-  min-height: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(.45rem, 1.2vw, 1rem);
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: stretch;
+  gap: 0;
 }
+
+.q5-visualization {
+  padding: .6rem;
+  border: 1px solid #d5e0e2;
+  border-radius: .8rem;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(22 57 67 / 6%);
+}
+
+.q5-dendrogram {
+  position: relative;
+  min-width: 0;
+}
+
+.q5-dendrogram svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.q5-tree-link {
+  fill: none;
+  stroke: #9aabba;
+  stroke-width: 1.5;
+}
+
+.q5-tree-node circle {
+  fill: #fff;
+  stroke: #193e72;
+  stroke-width: 1.5;
+}
+
+.q5-tree-label {
+  fill: #193e72;
+  font-family: inherit;
+  font-size: 1.0rem;
+  font-weight: 700;
+  paint-order: stroke;
+  pointer-events: none;
+  stroke: #f3f6f7;
+  stroke-linejoin: round;
+  stroke-width: 4px;
+}
+
+.q5-category-bar {
+  cursor: pointer;
+  stroke: #fff;
+  stroke-width: .5;
+  transition: opacity .15s;
+}
+
+.q5-category-bar.is-muted { opacity: .25; }
+
+.q5-bar-track { fill: #edf2f4; }
+
+.q5-bar-category {
+  fill: #FFFFFF ;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  paint-order: stroke;
+  pointer-events: none;
+  stroke: #000;
+  stroke-linejoin: round;
+  stroke-width: 1.5px;
+}
+
+.q5-bar-value {
+  fill: #3f5560;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.q5-chart-vertical .q5-bar-category { font-size: 1rem; }
+.q5-chart-vertical .q5-bar-value { font-size: 1rem; }
+
+.q5-chart-leaves {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: repeat(4, minmax(88px, auto));
+  align-content: stretch;
+  gap: .15rem;
+}
+
+.q5-leaf {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: auto minmax(58px, 1fr);
+  align-items: center;
+  padding: .2rem .35rem;
+  border: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.q5-leaf-heading {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.q5-leaf-heading h3 {
+  flex: none;
+  text-align: left;
+}
+
 
 .q5-panel {
   display: flex;
@@ -303,9 +417,21 @@
   box-shadow: 0 8px 26px rgb(22 57 67 / 7%);
 }
 
+.q5-panel.q5-leaf {
+  display: grid;
+  grid-template-rows: auto minmax(58px, 1fr);
+  padding: .2rem .4rem;
+}
+
 .q5-panel h3 {
   color: #193e72;
   font-size: clamp(.9rem, 1.35vw, 1.1rem);
+  text-align: center;
+}
+
+.q5-panel h4 {
+  color: #193e72;
+  font-size: clamp(.78rem, 1vw, .95rem);
   text-align: center;
 }
 
@@ -317,12 +443,20 @@
   text-align: center;
 }
 
+.q5-chart-population {
+  min-width: 0;
+  color: #536173;
+  font-size: 1.0rem;
+  font-weight: 700;
+  text-align: right;
+}
+
 .q5-legend {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: .35rem .7rem;
-  margin-top: .35rem;
+  gap: .15rem .55rem;
+  margin-top: 0;
   color: #536173;
   font-size: .67rem;
   font-weight: 400;
@@ -345,8 +479,8 @@
   position: relative;
   width: 100%;
   min-height: 0;
-  height: clamp(190px, 34vh, 360px);
-  flex: 1;
+  height: 116px;
+  flex: none;
 }
 
 .q5-chart svg {
@@ -364,7 +498,6 @@
 .q5-chart .axis text {
   fill: #637082;
   font-family: inherit;
-  font-size: 10px;
 }
 
 .q5-chart .grid line {
@@ -379,7 +512,6 @@
 .q5-axis-title {
   fill: #536173;
   font-family: inherit;
-  font-size: 10px;
   font-weight: 600;
   text-anchor: start;
 }
@@ -428,8 +560,13 @@
    so the charts keep a fixed height instead of filling a full-screen section. */
 @media (width <= 760px) {
   .q1-layout,
-  .q5-layout,
-  .q5-charts { grid-template-columns: minmax(0, 1fr); }
+  .q5-layout { grid-template-columns: minmax(0, 1fr); }
+
+  .q5-main-branches { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+  .q5-visualization { padding: .4rem; }
+  .q5-dendrogram { height: 145px; }
+  .q5-tree-label { font-size: 8px; stroke-width: 2px; }
+  .q5-chart-leaves { grid-template-rows: repeat(4, minmax(88px, auto)); }
 
   .q1-year-filter { gap: .3rem; }
   .q1-year-button { min-width: 3rem; padding: .35rem .45rem; font-size: .74rem; }
@@ -437,11 +574,11 @@
 
   .q5-year-filter { gap: .22rem; }
   .q5-year-button { min-width: 2.55rem; padding: .3rem .35rem; font-size: .68rem; }
-  .q5-chart { height: clamp(200px, 40vh, 300px); flex: none; }
+  .q5-chart { height: 190px; flex: none; }
   .q5-legend { font-size: .62rem; }
 
   .q1-commentary { padding: .8rem 1rem; }
-  .q1-commentary p {  margin: 0 0 .7rem; color: #3f5560; font-size: .9rem; line-height: 1.6 }
+  .q1-commentary p { margin: 0 0 .7rem; color: #3f5560; line-height: 1.6; }
 }
 
 /* National trend: the commentary card ends with its text instead of stretching to the chart's height. */
@@ -451,19 +588,27 @@
 .q1-year-filter, .q5-year-filter { width: 100%; margin: 0 0 1rem; gap: .4rem; justify-content: center; }
 .q5-year-button { min-width: 3.4rem; padding: .45rem .65rem; border-radius: .45rem; font-size: .82rem; }
 
-/* First Nations cross-linking (js/first-nations-link.js): the population highlighted in one chart is
-   highlighted in the other. Weelinton's charts sit in a column under the readout line. */
-.fn-main { display: flex; min-width: 0; flex-direction: column; gap: clamp(.45rem, 1.2vw, 1rem); }
-.fn-main .fn-hint { min-height: 2.6em; margin: 0; text-align: center; }
-.fn-hint strong { color: var(--deep-teal); }
+#e5.story { padding: .9rem 0; }
+#e5 .wrap { width: min(100% - 1rem, 100rem); }
+#e5 .story-head { margin-bottom: .45rem; }
+#e5 .story-head h2 { font-size: clamp(1.35rem, 2.2vw, 1.8rem); }
+#e5 .weelinton-subtitle { margin: 0 0 .4rem; font-size: .88rem; }
+#e5 .q5-layout { gap: .45rem; }
+#e5 .q5-year-filter { margin-bottom: .45rem; gap: .22rem; }
+#e5 .q5-year-button { min-width: 3rem; padding: .3rem .5rem; font-size: .74rem; }
+
 #e5 .fn-dim { opacity: .22; transition: opacity .15s; }
 #e5 .tick text.fn-axis-on { fill: #152939; font-weight: 800; }
-.fn-point-label { font-size: 11px; font-weight: 800; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 #e5 .q5-commentary { align-self: start; }
+#e5 .q5-commentary { margin-top: .2rem; padding: .6rem .8rem; }
 .q5-commentary h3 { font-size: 1.15rem; }
-.q5-commentary p {  margin: 0 0 .7rem; color: #3f5560; font-size: .9rem; line-height: 1.6}
-@media (width > 760px) {
-  #e5 .q5-commentary { margin-top: calc(2.2rem + clamp(.45rem, 1.2vw, 1rem)); }
+#e5 .q5-leaf-heading h3 { font-size: 1.0rem; text-align: left; }
+#e5 .q5-commentary p { margin: 0; color: #3f5560; line-height: 1.45; }
+.q5-remoteness-note {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: #536173;
+  line-height: 1.45;
 }
-/* His charts took their height from the row; inside the new column they need an explicit one. */
-#e5 .fn-main .q5-chart { flex: none; height: clamp(240px, 36vh, 340px); }
+
+.q5-remoteness-note li + li { margin-top: .15rem; }

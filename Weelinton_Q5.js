@@ -1,18 +1,20 @@
 "use strict";
 
-// Build the paired Q5 composition charts, filters, legends, and pinned tooltips.
+// Build the Q5 population-branch charts, filters, and pinned tooltips.
 (() => {
   const d3 = window.d3;
   const filter = document.querySelector("#q5-year-filter");
-  const roadChart = document.querySelector("#q5-road-chart");
-  const remotenessChart = document.querySelector("#q5-remoteness-chart");
-  const roadLegend = document.querySelector("#q5-road-legend");
-  const remotenessLegend = document.querySelector("#q5-remoteness-legend");
-  if (!filter || !roadChart || !remotenessChart || !roadLegend || !remotenessLegend) return;
+  const treeContainer = document.querySelector("#q5-dendrogram");
+  const chartLeaves = document.querySelector("#q5-chart-leaves");
+  const roadCharts = [...document.querySelectorAll(".q5-road-chart")];
+  const remotenessCharts = [...document.querySelectorAll(".q5-remoteness-chart")];
+  if (!filter || !treeContainer || !chartLeaves || roadCharts.length !== 2 || remotenessCharts.length !== 2) return;
 
   if (!d3) {
-    roadChart.textContent = "The D3 chart library could not be loaded. Check your internet connection and reload the page.";
-    remotenessChart.textContent = "The D3 chart library could not be loaded. Check your internet connection and reload the page.";
+    [...roadCharts, ...remotenessCharts].forEach((chart) => {
+      chart.textContent = "The D3 chart library could not be loaded. Check your internet connection and reload the page.";
+    });
+    treeContainer.textContent = "The dendrogram could not be drawn because D3 failed to load.";
     return;
   }
 
@@ -23,9 +25,9 @@
     { key: "pedestrian", label: "Pedestrians", color: "#9d7bb5" },
   ];
   const remotenessCategories = [
-    { key: "majorCities", label: "Major cities", color: "#000000" },
-    { key: "regional", label: "Regional", color: "#9c3737" },
-    { key: "remote", label: "Remote", color: "#9c21bb" }
+    { key: "majorCities", label: "Major cities", color: "#004488" },
+    { key: "regional", label: "Regional", color: "#DDAA33" },
+    { key: "remote", label: "Remote Area", color: "#BB5566" }
   ];
 
   // Road rows store year, four included categories, and their total.
@@ -74,9 +76,11 @@
 
   const years = d3.range(2011, 2022);
   const populations = [
-    { key: "firstNations", label: "First Nations" },
+    { key: "firstNations", label: "Indigenous (First Nations)" },
     { key: "nonIndigenous", label: "Non-Indigenous" }
   ];
+  const roadChartsByPopulation = new Map(roadCharts.map((chart) => [chart.dataset.populationKey, chart]));
+  const remotenessChartsByPopulation = new Map(remotenessCharts.map((chart) => [chart.dataset.populationKey, chart]));
   const aggregateValue = "2011-2021";
   // Use one display label for a selected year or for the full aggregated period.
   const periodLabel = () => selectedYear === aggregateValue ? "2011–2021" : String(selectedYear);
@@ -85,18 +89,22 @@
     ...years.map((year) => ({ value: year, label: String(year) }))
   ];
   const formatCount = d3.format(",.0f");
-  const roadTooltip = d3.select(roadChart)
-    .append("div")
-    .attr("class", "q5-tooltip")
-    .attr("role", "tooltip")
-    .attr("aria-live", "polite")
-    .property("hidden", true);
-  const remotenessTooltip = d3.select(remotenessChart)
-    .append("div")
-    .attr("class", "q5-tooltip")
-    .attr("role", "tooltip")
-    .attr("aria-live", "polite")
-    .property("hidden", true);
+  const roadTooltips = new Map(roadCharts.map((chart) => [
+    chart.dataset.populationKey,
+    d3.select(chart).append("div")
+      .attr("class", "q5-tooltip")
+      .attr("role", "tooltip")
+      .attr("aria-live", "polite")
+      .property("hidden", true)
+  ]));
+  const remotenessTooltips = new Map(remotenessCharts.map((chart) => [
+    chart.dataset.populationKey,
+    d3.select(chart).append("div")
+      .attr("class", "q5-tooltip")
+      .attr("role", "tooltip")
+      .attr("aria-live", "polite")
+      .property("hidden", true)
+  ]));
   let selectedYear = 2021;
   let selectedRoadCategory = null;
   let selectedRemotenessCategory = null;
@@ -143,36 +151,45 @@
   }
 
   // Show road-user details and remember the segment when the tooltip is clicked.
-  function showRoadTooltip(segment, target, pin = false, force = false) {
+  function showRoadTooltip(segment, chart, target, pin = false, force = false) {
     if (pinnedRoadMark && !pin && !force) return;
-    if (pin) pinnedRoadMark = { key: segment.key, population: segment.data.population };
+    if (pin) pinnedRoadMark = {
+      key: segment.key,
+      population: segment.data.population,
+      populationKey: chart.dataset.populationKey
+    };
     const count = segment.data.raw[segment.key];
-    const share = segment[1] - segment[0];
-    roadTooltip.html(`<strong>${segment.category.label}</strong><br>${segment.data.population} · ${formatCount(count)} · ${share.toFixed(1)}%`);
-    placeTooltip(roadChart, roadTooltip, target, ".q5-stack-segment");
+    const share = segment.share;
+    const tooltip = roadTooltips.get(chart.dataset.populationKey);
+    tooltip.html(`<strong>${segment.category.label}</strong><br>${segment.data.population} · ${formatCount(count)} · ${share.toFixed(1)}%`);
+    placeTooltip(chart, tooltip, target, ".q5-stack-segment");
   }
 
-  // Show remoteness details and remember the point when the tooltip is clicked.
-  function showRemotenessTooltip(point, target, pin = false, force = false) {
+  // Show remoteness details and remember the segment when the tooltip is clicked.
+  function showRemotenessTooltip(segment, chart, target, pin = false, force = false) {
     if (pinnedRemotenessMark && !pin && !force) return;
     if (pin) pinnedRemotenessMark = {
-      key: point.category.key,
-      population: point.population
+      key: segment.key,
+      population: segment.data.population,
+      populationKey: chart.dataset.populationKey
     };
-    remotenessTooltip.html(`<strong>${point.category.label}</strong><br>${point.population} · ${point.share.toFixed(1)}% · ${formatCount(point.count)}`);
-    placeTooltip(remotenessChart, remotenessTooltip, target, ".q5-slope-point");
+    const share = segment.share;
+    const count = segment.data.raw[segment.key];
+    const tooltip = remotenessTooltips.get(chart.dataset.populationKey);
+    tooltip.html(`<strong>${segment.category.label}</strong><br>${segment.data.population} · ${share.toFixed(1)}% · ${formatCount(count)}`);
+    placeTooltip(chart, tooltip, target, ".q5-remoteness-segment");
   }
 
   // Clear the road-user tooltip and its pinned mark.
   function hideRoadTooltip() {
     pinnedRoadMark = null;
-    roadTooltip.property("hidden", true);
+    roadTooltips.forEach((tooltip) => tooltip.property("hidden", true));
   }
 
   // Clear the remoteness tooltip and its pinned mark.
   function hideRemotenessTooltip() {
     pinnedRemotenessMark = null;
-    remotenessTooltip.property("hidden", true);
+    remotenessTooltips.forEach((tooltip) => tooltip.property("hidden", true));
   }
 
   // Highlight a road-user category across both population bars.
@@ -185,24 +202,6 @@
   function toggleRemotenessCategory(categoryKey) {
     selectedRemotenessCategory = selectedRemotenessCategory === categoryKey ? null : categoryKey;
     render();
-  }
-
-  // Render the swatch and label for each category in a chart legend.
-  function addLegend(element, items) {
-    d3.select(element).selectAll(".q5-legend-item")
-      .data(items)
-      .join("span")
-      .attr("class", "q5-legend-item")
-      .each(function (item) {
-        // Recreate the current legend entry from its category data.
-        const entry = d3.select(this);
-        entry.selectAll("*").remove();
-        entry.append("span")
-          .attr("class", "q5-legend-swatch")
-          .style("background-color", item.color)
-          .attr("aria-hidden", "true");
-        entry.append("span").text(item.label);
-      });
   }
 
   // Build year buttons that refresh both charts together.
@@ -260,7 +259,7 @@
   // Create or resize an SVG canvas and clear its previous chart elements.
   function chartCanvas(element) {
     const width = Math.max(280, Math.floor(element.clientWidth));
-    const height = Math.max(145, Math.floor(element.clientHeight));
+    const height = Math.max(64, Math.floor(element.clientHeight));
     const svg = d3.select(element).selectAll("svg")
       .data([null])
       .join("svg")
@@ -269,252 +268,302 @@
     return { svg, width, height };
   }
 
-  // Draw the 100% stacked road-user bars with category selection and labels.
-  function drawRoadUserComposition() {
-    const { svg, width, height } = chartCanvas(roadChart);
-    const margin = { top: 28, right: 12, bottom: 56, left: 42 };
-    const plotWidth = width - margin.left - margin.right;
-    const values = populations.map((population) => getRoadComposition(population.key));
-    const x = d3.scaleBand()
-      .domain(values.map((item) => item.population))
-      .range([margin.left, width - margin.right])
-      .padding(.48);
-    const y = d3.scaleLinear()
-      .domain([0, 100])
-      .range([height - margin.bottom, margin.top]);
-    const stack = d3.stack().keys(roadCategories.map((category) => category.key));
-    const series = stack(values.map((item) => ({
-      ...item,
-      raw: item,
-      ...Object.fromEntries(roadCategories.map((category) => [
-        category.key,
-        item[category.key] / item.total * 100
-      ]))
-    })));
-    const color = d3.scaleOrdinal()
-      .domain(roadCategories.map((category) => category.key))
-      .range(roadCategories.map((category) => category.color));
+  // Draw the population-to-chart hierarchy with the horizontal cluster style used in the reference.
+  function drawDendrogram() {
+    const width = Math.floor(treeContainer.clientWidth);
+    const stackedLayout = window.matchMedia("(width <= 760px)").matches;
+    const height = stackedLayout
+      ? Math.floor(treeContainer.clientHeight)
+      : Math.floor(chartLeaves.clientHeight);
+    if (width < 1 || height < 1) return;
 
-    svg.append("g").attr("class", "grid")
-      .attr("transform", `translate(${margin.left},0)`)
-      .call(d3.axisLeft(y).tickValues([0, 20, 40, 60, 80, 100])
-        .tickSize(-plotWidth).tickFormat(""));
-    svg.selectAll(".grid .domain").remove();
-    svg.append("g").attr("class", "axis")
-      .attr("transform", `translate(${margin.left},0)`)
-      .call(d3.axisLeft(y).tickValues([0, 20, 40, 60, 80, 100]).tickFormat((value) => `${value}%`));
-    const xAxis = svg.append("g").attr("class", "axis")
-      .attr("transform", `translate(0,${height - margin.bottom})`)
-      .call(d3.axisBottom(x).tickSizeOuter(0));
-    xAxis.selectAll(".tick text")
-      .each(function (populationName) {
-        // Add the population name and its total as separate axis-label lines.
-        const population = values.find((item) => item.population === populationName);
-        const label = d3.select(this).text(null);
-        label
-          .append("tspan")
-          .attr("x", 0)
-          .text(populationName);
-        label
-          .append("tspan")
-          .attr("x", 0)
-          .attr("dy", "1.2em")
-          .text(`n=${formatCount(population.total)}`);
+    const svg = d3.select(treeContainer).select("svg")
+      .attr("viewBox", `0 0 ${width} ${height}`);
+    svg.selectAll("*").remove();
+    const root = d3.hierarchy({
+      name: "Population group",
+      children: populations.map((population) => ({
+        name: population.label,
+        children: [
+          { name: "Road User", children: roadCategories.map((category) => ({ name: category.label })) },
+          { name: "Occurs at", children: remotenessCategories.map((category) => ({ name: category.label })) }
+        ]
+      }))
+    });
+    const tree = d3.cluster()
+      .separation((left, right) => stackedLayout
+        ? left.parent === right.parent ? 0.7 : 2.4
+        : 1)
+      .size(stackedLayout ? [width - 32, height - 44] : [height, width - 34]);
+    tree(root);
+
+    if (stackedLayout) {
+      root.descendants().forEach((node) => {
+        node.x += 16;
+        node.y += 26;
       });
-    svg.append("text").attr("class", "q5-axis-title")
-      .attr("x", margin.left-40).attr("y", 12).text("Composition (%)");
+    } else {
+      const bounds = treeContainer.getBoundingClientRect();
+      const barRows = [...chartLeaves.querySelectorAll(".q5-category-bar")];
+      root.leaves().forEach((leaf, index) => {
+        const row = barRows[index].getBoundingClientRect();
+        leaf.x = row.top - bounds.top + row.height / 2;
+      });
+      root.descendants().reverse().forEach((node) => {
+        if (node.children) node.x = d3.mean(node.children, (child) => child.x);
+        node.y += 24;
+      });
+      root.leaves().forEach((leaf, index) => {
+        const row = barRows[index].getBoundingClientRect();
+        leaf.y = row.left - bounds.left - 4;
+      });
+    }
 
-    const groups = svg.append("g").selectAll("g")
-      .data(series)
+    const link = stackedLayout
+      ? d3.linkVertical().x((point) => point.x).y((point) => point.y)
+      : d3.linkHorizontal().x((point) => point.y).y((point) => point.x);
+    svg.append("g")
+      .selectAll(".q5-tree-link")
+      .data(root.links())
+      .join("path")
+      .attr("class", "q5-tree-link")
+      .attr("d", link);
+
+    const nodes = svg.append("g")
+      .selectAll(".q5-tree-node")
+      .data(root.descendants())
       .join("g")
-      .attr("fill", (seriesItem) => color(seriesItem.key));
-    groups.selectAll("rect")
-      .data((seriesItem) => seriesItem.map((segment) => ({
-        ...segment,
-        key: seriesItem.key,
-        category: roadCategories.find((category) => category.key === seriesItem.key)
-      })))
+      .attr("class", (node) => `q5-tree-node${node.children ? " is-internal" : " is-leaf"}`)
+      .attr("transform", (node) => stackedLayout
+        ? `translate(${node.x},${node.y})`
+        : `translate(${node.y},${node.x})`);
+    nodes.append("circle").attr("r", 4);
+    nodes.filter((node) => node.depth < 3).append("text")
+      .attr("class", "q5-tree-label")
+      .attr("text-anchor", (node) => {
+        if (!stackedLayout && node.depth === 0) return "start";
+        if (stackedLayout && node.depth === 2) {
+          return node.data.name === "Road User" ? "end" : "start";
+        }
+        return "middle";
+      })
+      .attr("x", (node) => {
+        if (!stackedLayout && node.depth === 0) return 8;
+        if (stackedLayout && node.depth === 2) {
+          return node.data.name === "Road User" ? -6 : 6;
+        }
+        return 0;
+      })
+      .attr("y", -10)
+      .text((node) => node.data.name);
+  }
+
+  // Draw one bar for each category, switching orientation for narrow screens.
+  function drawCompositionChart(chart, populationKey, categories, getComposition, totalKey, markClass, getSelected, showTooltip, isRoadChart) {
+    const { svg, width, height } = chartCanvas(chart);
+    const verticalLayout = window.matchMedia("(width <= 760px)").matches;
+    chart.classList.toggle("q5-chart-vertical", verticalLayout);
+    const margin = verticalLayout
+      ? { top: 26, right: 8, bottom: 18, left: 40 }
+      : { top: 2, right: 48, bottom: 18, left: 8 };
+    const plotWidth = width - margin.left - margin.right;
+    const plotHeight = height - margin.top - margin.bottom;
+    const value = getComposition(populationKey);
+    const x = verticalLayout
+      ? d3.scaleBand()
+        .domain(categories.map((category) => category.key))
+        .range([margin.left, width - margin.right])
+        .padding(.12)
+      : d3.scaleLinear()
+        .domain([0, 100])
+        .range([margin.left, width - margin.right]);
+    const y = verticalLayout
+      ? d3.scaleLinear()
+        .domain([0, 100])
+        .range([height - margin.bottom, margin.top])
+      : d3.scaleBand()
+        .domain(categories.map((category) => category.key))
+        .range([margin.top, height - margin.bottom])
+        .padding(.2);
+    const bars = categories.map((category) => ({
+      key: category.key,
+      category,
+      data: { ...value, raw: value },
+      count: value[category.key],
+      share: value[category.key] / value[totalKey] * 100
+    }));
+    const selectedCategory = getSelected();
+
+    svg.append("g")
+      .selectAll(".q5-bar-track")
+      .data(bars)
       .join("rect")
-      .attr("class", (segment) => `q5-stack-segment${selectedRoadCategory !== null && segment.key !== selectedRoadCategory ? " is-muted" : ""}${segment.key === selectedRoadCategory ? " is-highlighted" : ""}`)
-      .attr("x", (segment) => x(segment.data.population))
-      .attr("y", (segment) => y(segment[1]))
-      .attr("width", x.bandwidth())
-      .attr("height", (segment) => Math.max(0, y(segment[0]) - y(segment[1])))
+      .attr("class", "q5-bar-track")
+      .attr("x", (segment) => verticalLayout ? x(segment.key) : x(0))
+      .attr("y", (segment) => verticalLayout ? y(100) : y(segment.key))
+      .attr("width", verticalLayout ? x.bandwidth() : plotWidth)
+      .attr("height", (segment) => verticalLayout ? y(0) - y(100) : y.bandwidth());
+    const grid = svg.append("g").attr("class", "grid");
+    if (verticalLayout) {
+      grid.attr("transform", `translate(${margin.left},0)`)
+        .call(d3.axisLeft(y).tickValues([0, 20, 40, 60, 80, 100])
+          .tickSize(-plotWidth).tickFormat(""));
+    } else {
+      grid.attr("transform", `translate(0,${height - margin.bottom})`)
+        .call(d3.axisBottom(x).tickValues([0, 20, 40, 60, 80, 100])
+          .tickSize(-plotHeight).tickFormat(""));
+    }
+    svg.selectAll(".grid .domain").remove();
+    if (verticalLayout) {
+      svg.append("g").attr("class", "axis")
+        .attr("transform", `translate(${margin.left},0)`)
+        .call(d3.axisLeft(y).tickValues([0, 20, 40, 60, 80, 100]).tickFormat((amount) => `${amount}%`));
+      svg.append("g").attr("class", "axis")
+        .attr("transform", `translate(0,${height - margin.bottom})`)
+        .call(d3.axisBottom(x).tickSize(0).tickFormat(""));
+    } else {
+      svg.append("g").attr("class", "axis")
+        .attr("transform", `translate(0,${height - margin.bottom})`)
+        .call(d3.axisBottom(x).tickValues([0, 20, 40, 60, 80, 100]).tickFormat((amount) => `${amount}%`));
+    }
+    svg.selectAll(".axis .domain").remove();
+
+    svg.append("g")
+      .selectAll(".q5-category-bar")
+      .data(bars)
+      .join("rect")
+      .attr("class", (segment) => `q5-category-bar ${markClass}${selectedCategory !== null && segment.key !== selectedCategory ? " is-muted" : ""}${segment.key === selectedCategory ? " is-highlighted" : ""}`)
+      .attr("fill", (segment) => segment.category.color)
+      .attr("x", (segment) => verticalLayout ? x(segment.key) : x(0))
+      .attr("y", (segment) => verticalLayout ? y(segment.share) : y(segment.key))
+      .attr("width", (segment) => verticalLayout ? x.bandwidth() : Math.max(0, x(segment.share) - x(0)))
+      .attr("height", (segment) => verticalLayout ? Math.max(0, y(0) - y(segment.share)) : y.bandwidth())
       .attr("tabindex", 0)
       .attr("role", "button")
-      .attr("aria-pressed", (segment) => String(segment.key === selectedRoadCategory))
+      .attr("aria-pressed", (segment) => String(segment.key === selectedCategory))
       .attr("aria-label", (segment) => {
-        const count = segment.data.raw[segment.key];
-        const share = segment[1] - segment[0];
-        const categoryLabel = segment.key === "other"
-          ? "Other, including the n.p. and Other/Unknown residual"
-          : segment.category.label;
-        return `${periodLabel()}, ${segment.data.population}, ${categoryLabel}: ${formatCount(count)} hospitalisations, ${share.toFixed(1)}%`;
+        const subject = isRoadChart ? "hospitalisations" : "known-area hospitalisations";
+        return `${periodLabel()}, ${segment.data.population}, ${segment.category.label}: ${formatCount(segment.count)} ${subject}, ${segment.share.toFixed(1)}%`;
       })
       .on("click", (event, segment) => {
-        showRoadTooltip(segment, event.currentTarget, true);
-        toggleRoadCategory(segment.key);
+        showTooltip(segment, chart, event.currentTarget, true);
+        if (isRoadChart) toggleRoadCategory(segment.key);
+        else toggleRemotenessCategory(segment.key);
       })
       .on("keydown", (event, segment) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          showRoadTooltip(segment, event.currentTarget, true);
-          toggleRoadCategory(segment.key);
+          showTooltip(segment, chart, event.currentTarget, true);
+          if (isRoadChart) toggleRoadCategory(segment.key);
+          else toggleRemotenessCategory(segment.key);
         }
       })
-      .on("pointerenter pointermove", (event, segment) => showRoadTooltip(segment, event.currentTarget))
+      .on("pointerenter pointermove", (event, segment) =>
+        showTooltip(segment, chart, event.currentTarget))
       .on("pointerleave", () => {
-        if (!pinnedRoadMark) roadTooltip.property("hidden", true);
+        const pinned = isRoadChart ? pinnedRoadMark : pinnedRemotenessMark;
+        if (!pinned) {
+          const tooltips = isRoadChart ? roadTooltips : remotenessTooltips;
+          tooltips.get(populationKey).property("hidden", true);
+        }
       })
-      .on("focus", (event, segment) => showRoadTooltip(segment, event.currentTarget))
+      .on("focus", (event, segment) => showTooltip(segment, chart, event.currentTarget))
       .on("blur", () => {
-        if (!pinnedRoadMark) roadTooltip.property("hidden", true);
+        const pinned = isRoadChart ? pinnedRoadMark : pinnedRemotenessMark;
+        if (!pinned) {
+          const tooltips = isRoadChart ? roadTooltips : remotenessTooltips;
+          tooltips.get(populationKey).property("hidden", true);
+        }
       });
-    groups.selectAll(".q5-segment-label")
-      .data((seriesItem) => seriesItem.map((segment) => ({
-        ...segment,
-        key: seriesItem.key,
-        category: roadCategories.find((category) => category.key === seriesItem.key)
-      })))
+    svg.append("g")
+      .selectAll(".q5-bar-category")
+      .data(bars)
       .join("text")
-      .attr("class", (segment) => `q5-segment-label${selectedRoadCategory !== null && segment.key !== selectedRoadCategory ? " is-muted" : ""}`)
-      .attr("x", (segment) => x(segment.data.population) + x.bandwidth() / 2)
-      .attr("y", (segment) => y((segment[0] + segment[1]) / 2) + 3)
-      .text((segment) => segment[1] - segment[0] >= 9 ? `${(segment[1] - segment[0]).toFixed(0)}%` : "");
-
+      .attr("class", (segment) => `q5-bar-category${selectedCategory !== null && segment.key !== selectedCategory ? " is-muted" : ""}`)
+      .attr("x", (segment) => verticalLayout ? x(segment.key) + x.bandwidth() / 2 : x(0) + 5)
+      .attr("y", (segment) => verticalLayout
+        ? height - margin.bottom - 5
+        : y(segment.key) + y.bandwidth() / 2 + 3)
+      .attr("text-anchor", verticalLayout ? "middle" : "start")
+      .text((segment) => segment.category.label)
+      .attr("fill", function (segment) {
+        const labelFits = verticalLayout
+          ? y(0) - y(segment.share) >= 12
+          : x(segment.share) - x(0) >= this.getComputedTextLength() + 10;
+        return labelFits ? "#fff" : "#193e72";
+      })
+      .attr("stroke", "#000");
+    svg.append("g")
+      .selectAll(".q5-bar-value")
+      .data(bars)
+      .join("text")
+      .attr("class", "q5-bar-value")
+      .attr("x", (segment) => verticalLayout
+        ? x(segment.key) + x.bandwidth() / 2
+        : width - margin.right + 8)
+      .attr("y", (segment) => verticalLayout
+        ? Math.min(y(segment.share) - 5, y(0) - 22)
+        : y(segment.key) + y.bandwidth() / 2 + 3)
+      .attr("text-anchor", verticalLayout ? "middle" : "start")
+      .text((segment) => `${segment.share.toFixed(1)}%`);
   }
 
-  // Draw the remoteness slopegraph and its selectable category points.
-  function drawRemotenessSlope() {
-    const { svg, width, height } = chartCanvas(remotenessChart);
-    const margin = { top: 28, right: 28, bottom: 70, left: 42 };
-    const plotWidth = width - margin.left - margin.right;
-    const values = populations.map((population) => getRemotenessComposition(population.key));
-    const x = d3.scalePoint()
-      .domain(populations.map((population) => population.label))
-      .range([margin.left + 12, width - margin.right - 12]);
-    const y = d3.scaleLinear()
-      .domain([0, 100])
-      .range([height - margin.bottom, margin.top]);
-    const lines = remotenessCategories.map((category) => ({
-      ...category,
-      points: values.map((value) => ({
-        population: value.population,
-        count: value[category.key],
-        total: value.knownTotal,
-        share: value[category.key] / value.knownTotal * 100
-      }))
-    }));
+  function drawRoadUserComposition(chart, populationKey) {
+    drawCompositionChart(
+      chart,
+      populationKey,
+      roadCategories,
+      getRoadComposition,
+      "total",
+      "q5-stack-segment",
+      () => selectedRoadCategory,
+      showRoadTooltip,
+      true
+    );
+  }
 
-    svg.append("g").attr("class", "grid")
-      .attr("transform", `translate(${margin.left},0)`)
-      .call(d3.axisLeft(y).tickValues([0, 20, 40, 60, 80, 100])
-        .tickSize(-plotWidth).tickFormat(""));
-    svg.selectAll(".grid .domain").remove();
-    svg.append("g").attr("class", "axis")
-      .attr("transform", `translate(${margin.left},0)`)
-      .call(d3.axisLeft(y).tickValues([0, 20, 40, 60, 80, 100]).tickFormat((value) => `${value}%`));
-    svg.append("text").attr("class", "q5-axis-title")
-      .attr("x", margin.left-40).attr("y", 12).text("Composition (%)");
-    const xAxis = svg.append("g").attr("class", "axis")
-      .attr("transform", `translate(0,${height - margin.bottom})`)
-      .call(d3.axisBottom(x).tickSize(0).tickPadding(14));
-    xAxis.selectAll(".tick text")
-      .each(function (populationName) {
-        // Add the population name and known-area total as separate axis-label lines.
-        const population = values.find((item) => item.population === populationName);
-        const label = d3.select(this).text(null);
-        label
-          .append("tspan")
-          .attr("x", 0)
-          .text(populationName);
-        label
-          .append("tspan")
-          .attr("x", 0)
-          .attr("dy", "1.2em")
-          .text(`n=${formatCount(population.knownTotal)}`);
-      });
-
-    const line = d3.line()
-      .x((point) => x(point.population))
-      .y((point) => y(point.share));
-    const series = svg.append("g").selectAll(".q5-slope-series")
-      .data(lines)
-      .join("g")
-      .attr("class", (category) => `q5-slope-series${selectedRemotenessCategory !== null && category.key !== selectedRemotenessCategory ? " is-muted" : ""}${category.key === selectedRemotenessCategory ? " is-highlighted" : ""}`);
-    series.append("path")
-      .attr("class", "q5-slope-line")
-      .attr("stroke", (category) => category.color)
-      .attr("d", (category) => line(category.points))
-      .attr("aria-label", (category) => {
-        const [first, second] = category.points;
-        return `${category.label}: ${first.population} ${first.share.toFixed(1)}%, ${second.population} ${second.share.toFixed(1)}%`;
-      })
-      .append("title")
-      .text((category) => {
-        const [first, second] = category.points;
-        return `${category.label}: ${first.population} ${first.share.toFixed(1)}%, ${second.population} ${second.share.toFixed(1)}%`;
-      });
-    series.selectAll("circle")
-      .data((category) => category.points.map((point) => ({ ...point, category })))
-      .join("circle")
-      .attr("class", "q5-slope-point")
-      .attr("cx", (point) => x(point.population))
-      .attr("cy", (point) => y(point.share))
-      .attr("r", (point) => point.category.key === selectedRemotenessCategory ? 7 : 5)
-      .attr("fill", (point) => point.category.color)
-      .attr("tabindex", 0)
-      .attr("role", "button")
-      .attr("aria-pressed", (point) => String(point.category.key === selectedRemotenessCategory))
-      .attr("aria-label", (point) => `${periodLabel()}, ${point.population}, ${point.category.label}: ${formatCount(point.count)}} known-area cases (${point.share.toFixed(1)}%)`)
-      .on("click", (event, point) => {
-        showRemotenessTooltip(point, event.currentTarget, true);
-        toggleRemotenessCategory(point.category.key);
-      })
-      .on("keydown", (event, point) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          showRemotenessTooltip(point, event.currentTarget, true);
-          toggleRemotenessCategory(point.category.key);
-        }
-      })
-      .on("pointerenter pointermove", (event, point) => showRemotenessTooltip(point, event.currentTarget))
-      .on("pointerleave", () => {
-        if (!pinnedRemotenessMark) remotenessTooltip.property("hidden", true);
-      })
-      .on("focus", (event, point) => showRemotenessTooltip(point, event.currentTarget))
-      .on("blur", () => {
-        if (!pinnedRemotenessMark) remotenessTooltip.property("hidden", true);
-      });
+  function drawRemotenessComposition(chart, populationKey) {
+    drawCompositionChart(
+      chart,
+      populationKey,
+      remotenessCategories,
+      getRemotenessComposition,
+      "knownTotal",
+      "q5-remoteness-segment",
+      () => selectedRemotenessCategory,
+      showRemotenessTooltip,
+      false
+    );
   }
 
   // Reposition pinned tooltips after chart marks are recreated or resized.
   function refreshPinnedTooltips() {
     if (pinnedRoadMark) {
-      const mark = d3.select(roadChart).selectAll(".q5-stack-segment")
+      const chart = roadChartsByPopulation.get(pinnedRoadMark.populationKey);
+      const mark = d3.select(chart).selectAll(".q5-stack-segment")
         .filter((segment) => segment.key === pinnedRoadMark.key
           && segment.data.population === pinnedRoadMark.population)
         .node();
-      if (mark) showRoadTooltip(d3.select(mark).datum(), mark, false, true);
+      if (mark) showRoadTooltip(d3.select(mark).datum(), chart, mark, false, true);
     }
     if (pinnedRemotenessMark) {
-      const mark = d3.select(remotenessChart).selectAll(".q5-slope-point")
-        .filter((point) => point.category.key === pinnedRemotenessMark.key
-          && point.population === pinnedRemotenessMark.population)
+      const chart = remotenessChartsByPopulation.get(pinnedRemotenessMark.populationKey);
+      const mark = d3.select(chart).selectAll(".q5-remoteness-segment")
+        .filter((segment) => segment.key === pinnedRemotenessMark.key
+          && segment.data.population === pinnedRemotenessMark.population)
         .node();
-      if (mark) showRemotenessTooltip(d3.select(mark).datum(), mark, false, true);
+      if (mark) showRemotenessTooltip(d3.select(mark).datum(), chart, mark, false, true);
     }
   }
 
-  // Refresh both legends and charts from the current filter and selection state.
+  // Refresh all population-specific charts from the current filter.
   function render() {
-    addLegend(roadLegend, roadCategories);
-    addLegend(remotenessLegend, remotenessCategories);
-    drawRoadUserComposition();
-    drawRemotenessSlope();
+    populations.forEach(({ key }) => {
+      drawRoadUserComposition(roadChartsByPopulation.get(key), key);
+      drawRemotenessComposition(remotenessChartsByPopulation.get(key), key);
+    });
+    drawDendrogram();
     refreshPinnedTooltips();
-    // Cross-linking (added later): tell js/first-nations-link.js the charts were redrawn,
-    // so it can reapply the population highlight shared by both charts.
     document.dispatchEvent(new CustomEvent("firstnations:change", { detail: { year: selectedYear } }));
   }
 
@@ -525,18 +574,19 @@
       target instanceof Element && target.matches(".q5-stack-segment")
     );
     const clickedRemotenessMark = path.some((target) =>
-      target instanceof Element && target.matches(".q5-slope-point")
+      target instanceof Element && target.matches(".q5-remoteness-segment")
     );
     if (!clickedRoadMark) hideRoadTooltip();
     if (!clickedRemotenessMark) hideRemotenessTooltip();
   });
 
   render();
-  // Redraw both charts when either chart container changes size.
+  // Redraw the tree and charts when their containers change size.
   const resizeObserver = new ResizeObserver(() => {
     window.cancelAnimationFrame(resizeFrame);
     resizeFrame = window.requestAnimationFrame(render);
   });
-  resizeObserver.observe(roadChart);
-  resizeObserver.observe(remotenessChart);
+  resizeObserver.observe(treeContainer);
+  resizeObserver.observe(chartLeaves);
+  [...roadCharts, ...remotenessCharts].forEach((chart) => resizeObserver.observe(chart));
 })();
