@@ -286,7 +286,7 @@
         name: population.label,
         children: [
           { name: "Road User", children: roadCategories.map((category) => ({ name: category.label })) },
-          { name: "Occurs at", children: remotenessCategories.map((category) => ({ name: category.label })) }
+          { name: "Residency Area", children: remotenessCategories.map((category) => ({ name: category.label })) }
         ]
       }))
     });
